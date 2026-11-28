@@ -1,3 +1,6 @@
+> [!WARNING]
+> The **SpanPoint** class has been superseded by **SpanCast**, a *standalone companion library* available in HomeSpan's [SpanCast Repository](https://github.com/HomeSpan/SpanCast), offering  significant improvements over SpanPoint. SpanPoint itself has been marked **deprecated** in the code and will be removed from HomeSpan in a future release.  **Please use SpanCast instead.**
+
 # SpanPoint: Point-to-Point Communication between ESP32 Devices
 
 SpanPoint is HomeSpan's easy-to-use implementation of the Espressif ESP-NOW protocol.  SpanPoint provides bi-directional, point-to-point communication of small, fixed-size messages directly between ESP32 devices based on their MAC Addresses without the need for a central WiFi network.  SpanPoint can also be used on an ESP-8266 when configured as a remote device.
