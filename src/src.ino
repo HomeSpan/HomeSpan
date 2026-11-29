@@ -45,7 +45,7 @@ void setup() {
   new SpanAccessory();
     new Service::AccessoryInformation();  
       new Characteristic::Identify();
-      new Characteristic::Name("My Light");
+      new Characteristic::Name("My New Light");
     new Service::LightBulb();
       new Characteristic::On();
 }

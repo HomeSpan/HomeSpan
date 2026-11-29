@@ -529,7 +529,6 @@ IPAddress Span::getUniqueLocalIPv6(NetworkInterface &nif){
 
 //////////////////////////////////////
 
-
 void Span::configureNetwork(){
    
   char id[18];                              // create string version of Accessory ID for MDNS broadcast
@@ -635,11 +634,7 @@ void Span::configureNetwork(){
   LOG0("\n");
 
   if(!HAPClient::nAdminControllers())
-    LOG0("DEVICE NOT YET PAIRED -- PLEASE PAIR WITH HOMEKIT APP\n\n");
-  
-  if(wifiCallback)
-    wifiCallback();
-  
+    LOG0("DEVICE NOT YET PAIRED -- PLEASE PAIR WITH HOMEKIT APP\n\n");  
 } // initWiFi
 
 ///////////////////////////////

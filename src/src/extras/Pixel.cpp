@@ -76,10 +76,6 @@ Pixel::Pixel(int pin, const char *pixelType){
   tx_chan_config.resolution_hz = 80 * 1000 * 1000;                    // set to 80MHz
   tx_chan_config.intr_priority = 3;                                   // medium interrupt priority
   tx_chan_config.trans_queue_depth = 1;                               // set the number of transactions that can pend in the background
-  // tx_chan_config.flags.invert_out = false;                            // do not invert output signal
-  // tx_chan_config.flags.with_dma = false;                              // use RMT channel memory, not DMA (most chips do not support use of DMA anyway)
-  // tx_chan_config.flags.io_loop_back = false;                          // do not use loop-back mode
-  // tx_chan_config.flags.io_od_mode = false;                            // do not use open-drain output
   
   if(!GPIO_IS_VALID_OUTPUT_GPIO(pin)){
     ESP_LOGE(PIXEL_TAG,"Can't create Pixel(%d) - invalid output pin",pin);

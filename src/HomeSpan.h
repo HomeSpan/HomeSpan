@@ -332,7 +332,6 @@ class Span{
   unsigned long cbResTime=DEFAULT_CB_RESET_TIME;              // time (in milliseconds) for Control Button to trigger Factory Reset
   uint16_t tcpPortNum=DEFAULT_TCP_PORT;                       // port for TCP communications between HomeKit and HomeSpan
   char qrID[5]="";                                            // Setup ID used for pairing with QR Code
-  void (*wifiCallback)()=NULL;                                // optional callback function to invoke once WiFi connectivity is initially established *** TO BE DEPRECATED ***
   void (*connectionCallback)(int)=NULL;                       // optional callback function to invoke every time WiFi or Ethernet connectivity is established or re-established
   void (*weblogCallback)(String &)=NULL;                      // optional callback function to invoke after header table in Web Log is produced
   void (*pairCallback)(boolean isPaired)=NULL;                // optional callback function to invoke when pairing is established (true) or lost (false)
@@ -535,11 +534,6 @@ class Span{
   IPAddress getUniqueLocalIPv6(NetworkInterface &nif);
   IPAddress getUniqueLocalIPv6(WiFiSTAClass &wifi){return(getUniqueLocalIPv6(wifi.STA));} 
 
-  [[deprecated("This homeSpan method has been deprecated and will be removed in a future version.  Please use the more generic setConnectionCallback() method instead.")]]
-  Span& setWifiCallback(void (*f)()){wifiCallback=f;return(*this);}                      // sets an optional user-defined function to call once WiFi connectivity is initially established
-
-  [[deprecated("This homeSpan method has been deprecated and will be removed in a future version.  Please use the more generic setConnectionCallback() method instead.")]]
-  Span& setWifiCallbackAll(void (*f)(int)){connectionCallback=f;return(*this);}          // sets an optional user-defined function to call every time WiFi connectivity is established or re-established  
 };
 
 ///////////////////////////////
@@ -965,6 +959,7 @@ class SpanPoint {
   
   public:
 
+  [[deprecated("SpanPoint has been deprecated and will be removed in a future version of HomeSpan.  Please use the new SpanCast library instead.")]]
   SpanPoint(const char *macAddress, int sendSize, int receiveSize, int queueDepth=1, boolean useAPaddress=false);
   static void setPassword(const char *pwd){init(pwd);}
   static void setChannelMask(uint16_t mask);

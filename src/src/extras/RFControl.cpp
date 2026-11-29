@@ -42,10 +42,6 @@ RFControl::RFControl(uint8_t pin, boolean refClock){
   tx_chan_config.resolution_hz = 1 * 1000 * 1000;                     // use 1MHz as a placeholder - will be reset to required clock before each transmission
   tx_chan_config.intr_priority = 3;                                   // medium interrupt priority
   tx_chan_config.trans_queue_depth = 4;                               // set the number of transactions that can pend in the background
-  // tx_chan_config.flags.invert_out = false;                            // do not invert output signal
-  // tx_chan_config.flags.with_dma = false;                              // use RMT channel memory, not DMA (most chips do not support use of DMA anyway)
-  // tx_chan_config.flags.io_loop_back = false;                          // do not use loop-back mode
-  // tx_chan_config.flags.io_od_mode = false;                            // do not use open-drain output
 
   if(!GPIO_IS_VALID_OUTPUT_GPIO(pin)){
     ESP_LOGE(RFControl_TAG,"Can't create RFControl(%d) - invalid output pin",pin);
