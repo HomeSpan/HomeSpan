@@ -959,8 +959,8 @@ class SpanPoint {
   
   public:
 
-  [[deprecated("SpanPoint has been deprecated and will be removed in a future version of HomeSpan.  Please use the new SpanCast library instead.")]]
-  SpanPoint(const char *macAddress, int sendSize, int receiveSize, int queueDepth=1, boolean useAPaddress=false);
+  [[deprecated]]
+  SpanPoint(const char *macAddress, int sendSize, int receiveSize, int queueDepth=1, boolean useAPaddress=false);  /* !!! SpanPoint is deprecated and will be removed in a future version of HomeSpan.  Please use the new SpanCast library instead. */
   static void setPassword(const char *pwd){init(pwd);}
   static void setChannelMask(uint16_t mask);
   static void setEncryption(boolean encrypt){useEncryption=encrypt;}
