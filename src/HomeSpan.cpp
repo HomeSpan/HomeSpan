@@ -33,7 +33,7 @@
 #include <WiFi.h>
 #include <driver/ledc.h>
 #include <mbedtls/version.h>
-#include <mbedtls/sha256.h>
+#include <sha/sha_core.h>
 #include <esp_task_wdt.h>
 #include <esp_sntp.h>
 #include <esp_wifi.h>
@@ -703,9 +703,14 @@ void Span::processSerialCommand(const char *c){
       #endif
 
       LOG0("\nSodium Version:   %s  Lib %d.%d",sodium_version_string(),sodium_library_version_major(),sodium_library_version_minor());
-      char mbtlsv[64];
-      mbedtls_version_get_string_full(mbtlsv);
-      LOG0("\nMbedTLS Version:  %s",mbtlsv);
+
+      #if MBEDTLS_VERSION_MAJOR < 4
+        char mbtlsv[64];
+        mbedtls_version_get_string_full(mbtlsv);
+        LOG0("\nMbedTLS Version:  %s",mbtlsv);
+      #else
+       LOG0("\nMbedTLS Version:  %s",mbedtls_version_get_string_full());
+      #endif
 
       LOG0("\nSketch Compiled:  %s",compileTime?compileTime:"N/A");
       LOG0("\nPartition:        %s",esp_ota_get_running_partition()->label);

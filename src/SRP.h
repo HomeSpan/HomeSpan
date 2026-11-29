@@ -27,7 +27,7 @@
  
 #pragma once
 
-#include <mbedtls/sha512.h>
+#include <sha/sha_core.h>
 #include <mbedtls/bignum.h>
 #include <mbedtls/base64.h>
 
