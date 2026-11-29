@@ -1534,14 +1534,12 @@ HapOut::HapStreamBuffer::HapStreamBuffer(){
 
   const uint32_t caps=MALLOC_CAP_DEFAULT | MALLOC_CAP_INTERNAL;
 
-  buffer=(char *)heap_caps_malloc(bufSize+1,caps);                                          // add 1 for adding null terminator when printing text
-  encBuf=(uint8_t *)heap_caps_malloc(bufSize+18,caps);                                      // 2-byte AAD + encrypted data + 16-byte authentication tag 
-  hash=(uint8_t *)heap_caps_malloc(48,caps);                                                // space for SHA-384 hash output
-  ctx = (mbedtls_sha512_context *)heap_caps_malloc(sizeof(mbedtls_sha512_context),caps);    // space for hash context
+  buffer=(char *)heap_caps_malloc(bufSize+1,caps);                                            // add 1 for adding null terminator when printing text
+  encBuf=(uint8_t *)heap_caps_malloc(bufSize+18,caps);                                        // 2-byte AAD + encrypted data + 16-byte authentication tag 
+  hash=(uint8_t *)heap_caps_malloc(crypto_hash_sha512_BYTES,caps);                            // space for SHA-512 hash output
+  ctx = (crypto_hash_sha512_state *)heap_caps_malloc(sizeof(crypto_hash_sha512_state),caps);  // space for hash context
   
-  mbedtls_sha512_init(ctx);                 // initialize context
-  mbedtls_sha512_starts(ctx,1);             // start SHA-384 hash (note second argument=1)
-  
+  crypto_hash_sha512_init(ctx);             // initialize context 
   setp(buffer, buffer+bufSize-1);           // assign buffer pointers
 }
 
@@ -1592,9 +1590,9 @@ void HapOut::HapStreamBuffer::flushBuffer(){
     delay(1);
   }
 
-  mbedtls_sha512_update(ctx,(uint8_t *)buffer,num);       // update hash
+  crypto_hash_sha512_update(ctx,(uint8_t *)buffer,num);       // update hash
 
-  pbump(-num);                                            // reset buffer pointers
+  pbump(-num);                                                // reset buffer pointers
 }
 
 //////////////////////////////////////
@@ -1628,8 +1626,8 @@ int HapOut::HapStreamBuffer::sync(){
     callBackUserData=NULL;
   }
 
-  mbedtls_sha512_finish(ctx,hash);    // finish SHA-384 and store hash
-  mbedtls_sha512_starts(ctx,1);       // re-start hash for next time
+  crypto_hash_sha512_final(ctx,hash);    // finish SHA-512 and store hash
+  crypto_hash_sha512_init(ctx);          // re-initialize context for next time
 
   return(0);
 }

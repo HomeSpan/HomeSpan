@@ -181,7 +181,7 @@ class HapOut : public std::ostream {
     size_t byteCount=0;
     size_t indent=0;
     uint8_t *hash;
-    mbedtls_sha512_context *ctx;
+    crypto_hash_sha512_state *ctx;
     void (*callBack)(const char *, void *)=NULL;
     void *callBackUserData = NULL;
   

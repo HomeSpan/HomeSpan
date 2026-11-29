@@ -33,7 +33,6 @@
 #include <WiFi.h>
 #include <driver/ledc.h>
 #include <mbedtls/version.h>
-#include <sha/sha_core.h>
 #include <esp_task_wdt.h>
 #include <esp_sntp.h>
 #include <esp_wifi.h>
@@ -597,7 +596,7 @@ void Span::configureNetwork(){
   
   memcpy(hashInput,qrID,4);                                           // Create the Setup ID for use with optional QR Codes.  This is an undocumented feature of HAP R2!
   memcpy(hashInput+4,id,17);                                          // Step 1: Concatenate 4-character Setup ID and 17-character Accessory ID into hashInput
-  mbedtls_sha512(hashInput,21,hashOutput,0);                          // Step 2: Perform SHA-512 hash on combined 21-byte hashInput to create 64-byte hashOutput
+  crypto_hash_sha512(hashOutput,hashInput,21);                        // Step 2: Perform SHA-512 hash on combined 21-byte hashInput to create 64-byte hashOutput
   mbedtls_base64_encode((uint8_t *)setupHash,9,&len,hashOutput,4);    // Step 3: Encode the first 4 bytes of hashOutput in base64, which results in an 8-character, null-terminated, setupHash
   mdns_service_txt_item_set("_hap","_tcp","sh",setupHash);            // Step 4: broadcast the resulting Setup Hash
 
@@ -3096,7 +3095,7 @@ void SpanPoint::init(const char *password){
   esp_wifi_set_config(WIFI_IF_AP,&conf);
     
   uint8_t hash[32];
-  mbedtls_sha256((const unsigned char *)password,strlen(password),hash,0);      // produce 256-bit bit hash from password
+  crypto_hash_sha256(hash,(const unsigned char *)password,strlen(password));      // produce 256-bit bit hash from password
 
   esp_now_init();                           // initialize ESP-NOW
   memcpy(lmk, hash, 16);                    // store first 16 bytes of hash for later use as local key
