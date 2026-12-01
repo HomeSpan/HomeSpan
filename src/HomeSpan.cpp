@@ -690,8 +690,8 @@ void Span::processSerialCommand(const char *c){
                     (int)LEDC_SPEED_MODE_MAX*(int)LEDC_CHANNEL_MAX,(int)LEDC_SPEED_MODE_MAX*(int)LEDC_TIMER_MAX,LEDC_TIMER_BIT_MAX-1);
       LOG0("\nRMT Resources:    %d transmission channels of %d symbols each",SOC_RMT_TX_CANDIDATES_PER_GROUP,SOC_RMT_MEM_WORDS_PER_CHANNEL);
       
-      #ifdef SOC_TOUCH_SENSOR_NUM
-        LOG0("\nTouch Sensors:    %d pins",SOC_TOUCH_SENSOR_NUM);
+      #if SOC_TOUCH_SENSOR_SUPPORTED
+        LOG0("\nTouch Sensors:    %d pins",SOC_TOUCH_MAX_CHAN_ID-SOC_TOUCH_MIN_CHAN_ID+1);
       #else
         LOG0("\nTouch Sensors:    none");
       #endif
@@ -1146,7 +1146,7 @@ void Span::processSerialCommand(const char *c){
             if(invalidUUID((*chr)->type))
               LOG0("          *** ERROR #%d!  Format of UUID is invalid ***\n",++nErrors);
             else       
-              if(std::find_if((*svc)->Characteristics.begin(),chr,[chr](SpanCharacteristic *c)->boolean{return(c->hapChar==(*chr)->hapChar);})!=chr)
+            if(std::find_if((*svc)->Characteristics.begin(),chr,[chr](SpanCharacteristic *c)->boolean{return(c->hapChar==(*chr)->hapChar);})!=chr)
               LOG0("          *** ERROR #%d!  Characteristic already defined for this Service ***\n",++nErrors);
 
             if((*chr)->setRangeError)
@@ -1183,7 +1183,7 @@ void Span::processSerialCommand(const char *c){
               else if((*button)->triggerType==PushButton::TRIGGER_ON_HIGH)
                 LOG0("TRIGGER_ON_HIGH\n");
 
-#if SOC_TOUCH_SENSOR_NUM > 0
+#if SOC_TOUCH_SENSOR_SUPPORTED
               else if((*button)->triggerType==PushButton::TRIGGER_ON_TOUCH)
                 LOG0("TRIGGER_ON_TOUCH\n");
 #endif
