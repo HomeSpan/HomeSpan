@@ -731,7 +731,7 @@ int HAPClient::postPairVerifyURL(uint8_t *content, size_t len){
       a2cNonce.zero();         // reset Nonces for this session to zero
       c2aNonce.zero();
 
-      LOG2("\n*** SESSION VERIFICATION COMPLETE *** \n");
+      LOG1("\n*** SESSION VERIFICATION COMPLETE for CLIENT #%d (%s) ***\n",clientNumber,client.remoteIP().toString().c_str());
     }
     break;
   
