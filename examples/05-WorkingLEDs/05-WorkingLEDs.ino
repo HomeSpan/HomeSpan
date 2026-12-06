@@ -75,9 +75,10 @@ void setup() {
 
   homeSpan.begin(Category::Lighting,"HomeSpan LEDs");
 
-  /////////    
+  // Since our sketch will implement more than one Accessory, the Home App will assume it's a Bridge device and therefore we start by creating
+  // the required Bridge Accessory
 
-  new SpanAccessory();                                    // The first Accessory defined is the "Bridge" Accessory.  It contains nothing but the AccessoryInformation() Service
+  new SpanAccessory();                                    // The first Accessory defined is the Bridge Accessory.  It contains nothing but the AccessoryInformation() Service
 
     new Service::AccessoryInformation();                
       new Characteristic::Identify();
@@ -118,9 +119,9 @@ void setup() {
       new Characteristic::Identify();                   
       new Characteristic::Name("LED 2");
   
-    new DEV_LED(17);                                      // Note how the same DEV_LED structure is used create a second LED attached to a different pin
+    new DEV_LED(17);                                      // Note how the same DEV_LED structure can be used create a second LED attached to a different pin
 
-} // end of setup()
+} // end of setup
 
 //////////////////////////////////////
 

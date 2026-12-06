@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -49,7 +49,7 @@ void setup() {
 
   // As usual, all previous comments have been deleted and only new changes from the previous example are shown.
 
-  // NOTE: The Arduino/ESP32 code base does not include the function analogWrite() which is typically used to create a PWM
+  // NOTE: The original Arduino/ESP32 code base does not include the function analogWrite(), which is typically used to create a PWM
   // output to drive the brightness of an LED.  Instead, the ESP32 code base itself includes a set of functions to create PWM output
   // and the ESP32 chip has built-in PWM functionality specifically for this purpose.
   
@@ -58,20 +58,34 @@ void setup() {
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Lighting,"HomeSpan LED");
-  
-  new SpanAccessory(); 
+  homeSpan.begin(Category::Lighting,"HomeSpan LEDs");
+
+  /////////    
+
+  new SpanAccessory();                                   // The Bridge Accessory
+
+    new Service::AccessoryInformation();                
+      new Characteristic::Identify();
+      new Characteristic::Name("LED Bridge");
+
+  /////////    
+
+  new SpanAccessory();                                   // The On/Off LED Accessory
   
     new Service::AccessoryInformation(); 
-      new Characteristic::Identify();                
+      new Characteristic::Identify();          
+      new Characteristic::Name("On-Off LED");
 
     new DEV_LED(16);                // create an on/off LED attached to pin 16 (same as in Example 5)
 
-  new SpanAccessory(); 
+  /////////    
+
+  new SpanAccessory();                                   // The Dimmable LED Accessory
   
     new Service::AccessoryInformation();    
-      new Characteristic::Identify();                       
-  
+      new Characteristic::Identify();
+      new Characteristic::Name("Dimmable LED");
+       
     new DEV_DimmableLED(17);        // NEW! create a dimmable (PWM-driven) LED attached to pin 17.  See new code at end of DEV_LED.h
 
 } // end of setup()
