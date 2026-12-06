@@ -184,13 +184,13 @@ void loop(){
 //  the Accessory Tile itself displays the ConfiguredName("Reading Light") instead of the Name("Desk Lamp")!
 //
 // Why is this interesting?  Because HomeKit treats the Name() and ConfiguredName() Characteristics very differently.  The Name()
-// Characteristic is only read by the Home App once during pairing, and never again.  If after pairing a device you update the sketch and
-// change the Name() Characteristic for any Accessory, it will NOT be reflected in the Home App.  Similarly, if from within the Home App
-// you change the name of an Accesssory Tile whose name is based on the Name() Characteristic, the Home App will NOT inform your device of
-// the update.  The Name() Characteristic on your device will therefore no longer match the name shown in the Home App after changes are made.
+// Characteristic is only READ by the Home App, never WRITTEN.  If from within the Home App you change the name of an Accesssory Tile
+// whose name is based on the Name() Characteristic, the Home App will NOT inform your device of the update.  The Name() Characteristic
+// on your device will therefore no longer match the name shown in the Home App after changes are made.
 //
-// In contrast, the ConfiguredName() Characteristic is fully read-write.  If you change it in your sketch, the changes will be reflected in
-// the Home App.  And if you change it in the Home App, an update will be transmitted to your device to keep everything in sync.
+// In contrast, the ConfiguredName() Characteristic is fully READ-WRITE.  If you dynamically change it in your sketch, the changes will
+// be reflected in the Home App.  More so, if you change it in the Home App, an update will be transmitted to your device to keep everything
+// in sync.
 //
 // To see this for yourself, after pairing the above sketch, type 'I' into your Serial Monitor for a complete list of the values of every
 // Characteristic.  Make some changes to various names in the Home App and type 'I' again.  You should see that any name created with the
