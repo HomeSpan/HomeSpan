@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,18 +30,18 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 4: A variable-speed ceiling fan with           //
+// Example 3: A variable-speed ceiling fan with a         //
 //            dimmable ceiling light                      //
 //                                                        //
 ////////////////////////////////////////////////////////////
 
 
-#include "HomeSpan.h"         // Always start by including the HomeSpan library
+#include "HomeSpan.h"
 
 void setup() {
 
-  // Example 4 expands on the first Accessory in Example 3 by adding Characteristics to set FAN SPEED, FAN DIRECTION, and LIGHT BRIGHTNESS.
-  // For ease of reading, all prior comments have been removed and new comments added to show explicit changes from the previous example.
+  // Example 3 expands on the Accessory in Example 2 by adding Characteristics to the fan to set its rotation speed and direction, as well as
+  // adding Characteristics to the lights to set their brightness and range of brightness levels
  
   Serial.begin(115200); 
 
@@ -50,32 +50,38 @@ void setup() {
   new SpanAccessory();                            
   
     new Service::AccessoryInformation();                
-      new Characteristic::Identify();                        
+      new Characteristic::Identify();
+      new Characteristic::Name("Variable-Speed Fan");
+                      
+    new Service::LightBulb();                                 // Here we create the Main Light                       
+      new Characteristic::On(true);                             // NEW: Providing an argument sets its initial value.  In this case it means the LightBulb will be turned ON at start-up
+      new Characteristic::Brightness(50);                       // NEW: Here we add a Brightness() Characteristic to make the light dimmable, and we set its initial value to 50% (see note 1 below)
+      new Characteristic::ConfiguredName("Main Light");
 
-    new Service::LightBulb();                      
-      new Characteristic::On(true);            // NEW: Providing an argument sets its initial value.  In this case it means the LightBulb will be turned on at start-up
-
-    // In addition to setting the initial value of a Characteristic, it is also possible to override the default min/max/step range specified by HAP.
-    // We do this with the setRange() method:
-    
+    // For the Brightness() Characteristic, the HAP default range is 0-100% in steps of 1%.  However, this range can be modified using the `setRange()` method:
+    //
     // setRange(min, max, step), where
     //
-    // min = minimum allowed value
-    // max = maximum allowed value
-    // step = step size (can be left blank, in which case the HAP default is retained)
+    //   * min = minimum allowed value
+    //   * max = maximum allowed value
+    //   * step = step size (can be left blank, in which case the HAP default is retained)
 
-    // The setRange() method can be called on any numerical-based Characteristic that supports range overrides.  The easiest way to apply to method is to call it right
-    // after instantiating a new Characteristic.  Don't forget to surround the "new" command in parentheses when chaining a method in this fashion.
-    
-    // Here we create a Brightness Characteristic to set the brightness of the LightBulb with an initial value of 50% and an allowable range
-    // from 20-100% in steps of 5%.  See Notes 1 and 2 below for more details:
-    
-      (new Characteristic::Brightness(50))->setRange(20,100,5);    
+    // The `setRange()` method can be called on any numerical-based Characteristic that supports range overrides.  The easiest way to apply the method is to call it right
+    // after instantiating a new Characteristic by chaining the methods.  For the Night Light, we will add a Brightness() Characteristic but modify its default range
+    // by calling `setRange(0,100,50)`.  This should create two discrete levels of Brightness for the Night Light: 50% Bright and 100% Bright
 
-    new Service::Fan();                             
+    new Service::LightBulb();                                 // Here we create the Main Light                       
+      new Characteristic::On();                                 // Keep the default initial value (which is off)
+      new Characteristic::ConfiguredName("Night Light");       
+      (new Characteristic::Brightness())->setRange(0,100,50);   // NEW: Modify the default range (don't forget to surround the "new" command with parentheses when chaining methods in this fashion)
+    
+    new Service::Fan();                                       // Lastly we create the Fan
       new Characteristic::Active();             
-      new Characteristic::RotationDirection();                        // NEW: This allows control of the Rotation Direction of the Fan
-      (new Characteristic::RotationSpeed(50))->setRange(0,100,25);    // NEW: This allows control of the Rotation Speed of the Fan, with an initial value of 50% and a range from 0-100 in steps of 25%
+      new Characteristic::RotationDirection();                        // NEW: This Characteristic allows control of the Rotation Direction of the Fan
+      (new Characteristic::RotationSpeed(50))->setRange(0,100,25);    // NEW: This Characteristic allows control of the Rotation Speed of the Fan, with an initial value of 50% and a range from 0-100 in steps of 25%
+      new Characteristic::ConfiguredName("Big Fan");
+
+  // TIP: As you can see above, the order of the Characteristics within a Service does not matter.
 
   // NOTE 1: Setting the initial value of the Brightness Characteristic to 50% does not by itself cause HomeKit to turn the light on to 50% upon start-up.
   // Rather, this is governed by the initial value of the On Characteristic, which in this case happens to be set to true.  If it were set to false,
@@ -95,6 +101,6 @@ void setup() {
 
 void loop(){
   
-  homeSpan.poll();         // run HomeSpan!
+  homeSpan.poll();
   
 } // end of loop()

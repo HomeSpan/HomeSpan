@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -63,44 +63,51 @@ void setup() {                // Your HomeSpan code should be placed within the 
   // The HomeSpan library creates a global object named "homeSpan" that encapsulates all HomeSpan functionality.
   // The begin() method is used to initialize HomeSpan and start all HomeSpan processes.
   
-  // The first two parameters are Category and Name, which are used by HomeKit to configure the icon and name
-  // of the device shown in the Home App when initially pairing a HomeSpan device with your iPhone.
+  // The first two parameters are the Device Category and Device Name, which are used by HomeKit to configure the icon and name
+  // of the device shown in the Home App when initially pairing a HomeSpan device with your iPhone.  Other optional
+  // parameters for the begin() method are detailed in the HomeSpan API Reference.
   
-  // In addition, the Name you choose below will be used as the "default name" for all Accessory Tiles.  When you first
-  // pair the device, the Home App will display this default name and allow you to change it (for each Accessory Tile)
-  // before pairing is complete.  However, even after the device is paired you can always change the name of any
-  // Accessory Tile directly from the Home App via the set-up screen for any Tile.
+  // IMPORTANT: The Device Name you choose below MUST BE UNIQUE across all your HomeSpan devices!
 
-  // IMPORTANT: The Name you choose below MUST BE UNIQUE across all your HomeSpan devices!
+  homeSpan.begin(Category::Lighting,"HomeSpan LightBulb");   // initializes HomeSpan; sets the Device Name to "HomeSpan Lightbulb" and the Device Category to Lighting
 
-  homeSpan.begin(Category::Lighting,"HomeSpan LightBulb");   // initializes a HomeSpan device named "HomeSpan Lightbulb" with Category set to Lighting
-
-  // Next, we construct a simple HAP Accessory Database with a single Accessory containing 3 Services,
-  // each with their own required Characteristics.
+  // Next, we construct a simple HAP Accessory Database with a single Accessory containing two Services,
+  // each with their own required and some optional Characteristics.
   
   new SpanAccessory();                              // Begin by creating a new Accessory using SpanAccessory(), no arguments needed
 
-    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation Service
+    new Service::AccessoryInformation();            // HAP requires every Accessory to FIRST implement an AccessoryInformation() Service
 
-  // The only required Characteristic for the Accessory Information Service is the special Identify Characteristic.  It takes no arguments:
+  // The only REQUIRED Characteristic for the AccessoryInformation() Service is the special Identify() Characteristic.  We will see
+  // how it gets used in a later example.  For now, we just need to make sure it is included:
   
-      new Characteristic::Identify();               // Create the required Identify Characteristic
+      new Characteristic::Identify();               // Create the required Identify Characteristic (no arguments needed)
       
-  // The Accessory Information Service also includes these four OPTIONAL Characteristics.  They perform no function and are for
-  // informational purposes only --- their values are displayed in HomeKit's setting panel for each Accessory.  Feel free
-  // to uncomment the lines and implement any combination of them, or none at all.
+  // The Accessory Information Service also includes five OPTIONAL Characteristics.  The first one, the Name() Characteristic, is important
+  // since it lets you define the Name of the Accessory itself.  This is different from the Device Name you defined above.  Whereas the Device Name
+  // is only used to show you the name of the device when pairing, the Name() Characteristic is displayed in the Home App as the name on the Accessory Tile itself.
+
+  // During pairing, when the Home App asks you to name your Accessory, it will pre-populate the field with the name you have chosen with this Characteristic.
+  // You can change it while pairing, or at any other time in the future via the Settings Panel for the Accessory Tile in the Home App, so the name you pick
+  // below is not all that critical.  But it helps inform the user of what Accessory is being paired.  Note if you do not create a Name() Characteristic,
+  // the Home App will not pre-populate an Accessory Name for you when pairing, but will require you to type in an Accessory Name before pairing proceeds.
+
+  // Here we pre-populate the Accessory with the name "My Light":
+
+      new Characteristic::Name("My Light");
+
+  // The other four optional Characteristics are for informational purposes only --- their values are displayed in the Home App's Settings Panel for each Accessory.
+  // Feel free to uncomment the lines and implement any combination of them, or none at all.
                                                       
-//      new Characteristic::Manufacturer("HomeSpan");   // Manufacturer of the Accessory (arbitrary text string, and can be the same for every Accessory)
-//      new Characteristic::SerialNumber("123-ABC");    // Serial Number of the Accessory (arbitrary text string, and can be the same for every Accessory)
-//      new Characteristic::Model("120-Volt Lamp");     // Model of the Accessory (arbitrary text string, and can be the same for every Accessory)
-//      new Characteristic::FirmwareRevision("0.9");    // Firmware of the Accessory (arbitrary text string, and can be the same for every Accessory)
+      // new Characteristic::Manufacturer("HomeSpan");   // Manufacturer of the Accessory (arbitrary text string, and can be the same for every Accessory)
+      // new Characteristic::SerialNumber("123-ABC");    // Serial Number of the Accessory (arbitrary text string, and can be the same for every Accessory)
+      // new Characteristic::Model("120-Volt Lamp");     // Model of the Accessory (arbitrary text string, and can be the same for every Accessory)
+      // new Characteristic::FirmwareRevision("0.9");    // Firmware of the Accessory (arbitrary text string, and can be the same for every Accessory)
 
-  // *NOTE* HAP requires that the Accessory Information Service always be instantiated BEFORE any other Services, which is why we created it first.
+  // Now that the required AccessoryInformation() Service and its Characteristics have been defined, we can finally create our LightBulb() Service
 
-  // Now that the required "informational" Services have been defined, we can finally create our Light Bulb Service
-
-    new Service::LightBulb();                       // Create the Light Bulb Service
-      new Characteristic::On();                       // This Service requires the "On" Characterstic to turn the light on and off
+    new Service::LightBulb();                       // Create the LightBulb() Service
+      new Characteristic::On();                       // This Service requires the On() Characterstic to turn the light on and off
 
   // That's all that's needed to define a database from scratch, including all required HAP elements, to control a single lightbulb.
   // Of course this sketch does not yet contain any code to implement the actual operation of the light - there is nothing to
