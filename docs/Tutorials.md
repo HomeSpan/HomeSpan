@@ -26,18 +26,17 @@ Example 3 expands on Example 2 by adding Characteristics to set fan speed, fan r
 ### [Example 4 - AccessoryBridges](../examples/04-AccessoryBridges)
 Example 4 builds on Example 3 by adding three additional and distinct Accessories to our configuration, each represented by its own Accessory Tile in the Home App. In the parlance of HomeKit, devices with more than one Accessory are known as "Bridge" devices.  This example provides all the details needed to create a fully compliant Bridge Device containing one "Bridge" Accessory and four separate operating Accessories.
 
-
-
-
-
-### [Example 5 - WorkingLED](../examples/05-WorkingLED)
-Example 5 expands on Example 2 by adding in the code needed to actually control LEDs connected to the ESP32 from HomeKit. In Example 2 we built out all the functionality to create a "Tile" Acessories inside HomeKit that displayed an on/off light, but these control did not actually operate anything on the ESP32.  To operate actual devices HomeSpan needs to be programmed to respond to "update" requests from HomeKit by performing some form of operation.  New HomeSpan API topics covered in this example include:
+### [Example 5 - WorkingLEDs](../examples/05-WorkingLEDs)
+Example 5 expands on Example 1 by adding in the code needed to operate actual LEDs connected to an ESP32. Recall that in Example 1 we built out all the functionality to create an Accessory Tile inside the Home App to control an on/off light, even though it did not actually operate anything on the ESP32.  To operate actual devices, HomeSpan needs to be programmed to respond to "update" requests from the Home App by performing some form of operation on a real-world light.  New HomeSpan API topics covered in this example include:
 
 * creating derived device-specific Service structures (classes) from a base HomeSpan Service class
 * placing derived Service classes in their own \*.h files for readability and portability
 * implementing the virtual `update()` method for your derived Services
 * saving references to Characteristic objects with a `SpanCharacteristic *` pointer
 * retrieving new and updated Characteristic values with the `getVal()` and `getNewVal()` methods
+
+
+
 
 ### [Example 6 - DimmableLED](../examples/06-DimmableLED)
 Example 6 changes Example 5 so that LED #2 is now dimmable, instead of just on/off.  New HomeSpan API topics covered in this example include:
