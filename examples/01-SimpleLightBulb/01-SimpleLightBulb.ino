@@ -89,8 +89,10 @@ void setup() {                // Your HomeSpan code should be placed within the 
 
   // During pairing, when the Home App asks you to name your Accessory, it will pre-populate the field with the name you have chosen with this Characteristic.
   // You can change it while pairing, or at any other time in the future via the Settings Panel for the Accessory Tile in the Home App, so the name you pick
-  // below is not all that critical.  But it helps inform the user of what Accessory is being paired.  Note if you do not specify a name below, the Home App
-  // will not pre-populate an Accessory Name for you when pairing, and will not let you proceed until you choose one.  Here we choose the name "My Light":
+  // below is not all that critical.  But it helps inform the user of what Accessory is being paired.  Note if you do not create a Name() Characteristic,
+  // the Home App will not pre-populate an Accessory Name for you when pairing, but will require you to type in an Accessory Name before pairing proceeds.
+
+  // Here we pre-populate the Accessory with the name "My Light":
 
       new Characteristic::Name("My Light");
 
