@@ -21,9 +21,9 @@ struct DEV_LED : Service::LightBulb {               // First we create a derived
     
   } // end constructor
 
-  // Finally, we over-ride the default update() method with instructions that actually turn on/off the LED.  Note update() returns type boolean
+  // Finally, we override the default update() method with instructions that actually turn on/off the LED.  Note update() returns type boolean
 
-  boolean update(){            
+  boolean update() override {            
 
     digitalWrite(ledPin,power->getNewVal());        // use a standard Arduino function to turn on/off ledPin based on the return of a call to power->getNewVal() (see below for more info)
    
@@ -39,8 +39,8 @@ struct DEV_LED : Service::LightBulb {               // First we create a derived
 //
 // Whenever a HomeKit controller requests HomeSpan to update a Characteristic, HomeSpan calls the update() method for the SERVICE that contains the
 // Characteristic.  It calls this only one time, even if multiple Characteristics updates are requested for that Service.  For example, if you
-// direct HomeKit to turn on a light and set it to 50% brightness, it will send HomeSpan two requests: one to update the "On" Characteristic of the
-// LightBulb Service from "false" to "true" and another to update the "Brightness" Characteristic of that same Service to 50.  This is VERY inefficient
+// direct HomeKit to turn on a light and set it to 50% brightness, it may send HomeSpan two requests: one to update the On() Characteristic of the
+// LightBulb Service from "false" to "true" and another to update the Brightness() Characteristic of that same Service to 50.  This is VERY inefficient
 // and would require the user to process multiple updates to the same Service.
 //
 // Instead, HomeSpan combines both requests into a single call to update() for the Service itself, where you can process all of the Characteristics
@@ -65,8 +65,8 @@ struct DEV_LED : Service::LightBulb {               // First we create a derived
 // strictly between 0 and 100 in steps of 1.  Knowing the range and step size is all you need to know in determining you can access this as an <int> or even a <uint8_t>.
 //
 // Because most Characteristic values can properly be cast into int, getVal and getNewVal both default to <int> if the template parameter is not specified.
-// As you can see above, we retrieved the new value HomeKit requested for the On Characteristic that we named "power" by simply calling power->getNewVal().
-// Since no template parameter is specified, getNewVal() will return an int.  And since the On Characteristic is natively stored as a boolean, getNewVal()
+// As you can see above, we retrieved the new value HomeKit requested for the On() Characteristic that we named "power" by simply calling power->getNewVal().
+// Since no template parameter is specified, getNewVal() will return an int.  And since the On() Characteristic is natively stored as a boolean, getNewVal()
 // will either return a 0 or a 1, depending on whether HomeKit is requesting the Characteristic to be turned off or on. 
 //
 // You may also note that in the above example we needed to use getNewVal(), but did not use getVal() anywhere.  This is because we know exactly what

@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -42,40 +42,56 @@ void setup() {
 
   // First light! Control an LED from HomeKit!
   
-  // Example 5 expands on Example 2 by adding in the code needed to actually control LEDs connected to the ESP32 from HomeKit.
-  // In Example 2 we built out all the functionality to create a "Tile" Acessories inside HomeKit that displayed an on/off light, but
-  // these control did not actually operate anything on the ESP32.  To operate actual devices HomeSpan needs to be programmed to
-  // respond to "update" requests from HomeKit by performing some form of operation.
+  // Example 5 expands on Example 1 by adding in the code needed to operate actual LEDs connected to an ESP32. Recall that
+  // in Example 1 we built out all the functionality to create an Accessory Tile inside the Home App to control an on/off light,
+  // even though it did not actually operate anything on the ESP32.  To operate actual devices, HomeSpan needs to be programmed to
+  // respond to "update" requests from the Home App by performing some form of operation on a real-world light.
   
   // Though HomeKit itself sends "update" requests to individual Characteristics, this is not intuitive and leads to complex coding requirements
-  // when a Service has more than one Characteristic, such as both "On" and "Brightness."  To make this MUCH easier for the user, HomeSpan
+  // when a Service has more than one Characteristic, such as both On() and Brightness().  To make this MUCH easier for the user, HomeSpan
   // uses a framework in which Services are updated instead of individual Characteristics.  It does so by calling the update() method of
   // each Service with flags indicating all the Characteristics in that Service that HomeKit requested to update.  The user simply
   // implements code to perform the actual operation, and returns either true or false if the update was successful.  HomeSpan takes care of all
   // the underlying nuts and bolts.
 
   // Every Service defined in HomeKit, such as Service:LightBulb and Service:Fan (and even Service::AccessoryInformation) implements an update()
-  // method that, as a default, does nothing but returns a value of true.  To actually operate real devices you need to over-ride this default update()
+  // method that, as a default, does nothing but returns a value of true.  To actually operate real devices you need to override this default update()
   // method with your own code.  The easiest way to do this is by creating a DERIVED class based on one of the built-in HomeSpan Services.
-  // Within this derived class you can perform initial set-up routines (if needed), over-ride the update() method with your own code, and even create
+  // Within this derived class you can perform initial set-up routines (if needed), override the update() method with your own code, and even create
   // any other methods or class-specific variables you need to fully operate complex devices.  Most importantly, the derived class can take arguments
   // so that you can make them more generic, re-use them multiple times (as will be seen below), and convert them to standalone modules (also shown below).
 
-  // All of the HomeKit Services implemented by HomeSpan can be found in the Services.h file.  Any can be used as the parent for a derived Service.
+  // Any of the HomeKit Services implemented by HomeSpan (see https://github.com/HomeSpan/HomeSpan/blob/master/docs/ServiceList.md) can be used as the
+  // parent for a derived Service.
 
-  // We begin by repeating nearly the same code from Example 2, but with a few key changes. For ease of reading, all prior comments have been removed
-  // from lines that simply repeat Example 2, and new comments have been added to explictly show the new code.
+  // We begin by repeating nearly the same code from Example 1, but with a few key changes. For ease of reading, all prior comments have been removed
+  // from lines that simply repeat Example 1, and new comments have been added to explictly show the new code.
+
+  // CAUTION:  The sketch below assumes LEDs are attached to pins 16 and 17 of your device.  If you use different pins, you will need to update the
+  // paramaters accordingly.  More so, if your device does not contain these pins, or it does but they are reserved for other uses, your device may
+  // repeatedly crash and reboot unless you change the pin numbers to valid values for your device.
 
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Lighting,"HomeSpan LED");
-  
-  new SpanAccessory(); 
-  
-    new Service::AccessoryInformation(); 
-      new Characteristic::Identify();                
+  homeSpan.begin(Category::Lighting,"HomeSpan LEDs");
 
-  //  In Example 2 we instantiated a LightBulb Service and its "On" Characteristic here.  We are now going to replace these two lines (by commenting them out)...
+  /////////    
+
+  new SpanAccessory();                                    // The first Accessory defined is the "Bridge" Accessory.  It contains nothing but the AccessoryInformation() Service
+
+    new Service::AccessoryInformation();                
+      new Characteristic::Identify();
+      new Characteristic::Name("LED Bridge");               // This is the name of the Bridge that the Home App will display once you begin the pairing process
+  
+  /////////    
+
+  new SpanAccessory();                                    // Now we create the Accessory for "LED 1".  The LED will be attached to pin 16
+  
+    new Service::AccessoryInformation();                  // As always, we begin with the the AccessoryInformation() Service 
+      new Characteristic::Identify();
+      new Characteristic::Name("LED 1");                    // This is the name used to label the Accessory Tile
+
+  //  In Example 1 we instantiated a LightBulb Service and its "On" Characteristic here.  We are now going to replace these two lines (by commenting them out)...
 
   //  new Service::LightBulb();                   
   //    new Characteristic::On();                 
@@ -90,15 +106,19 @@ void setup() {
   // in DEV_LED itself (though it's not all that much).  Finally, note that we created DEV_LED to take a single integer argument.  If you guessed this is
   // the number of the Pin to which you have attached an LED, you'd be right.  See DEV_LED.h for a complete explanation of how it works.
 
-  new SpanAccessory(); 
+  // Also, you are not required to implement the DEV_LED structure in a separate file - you can implement such structures directly in the *.ino file instead.  The
+  // Tutorial Examples generally use separate files keep things clean and (hopefully) more readable.  But in the "Other Examples" section included with HomeSpan
+  // you will note the structures are sometimes streamlined and everything is implemented in a single sketch file.
+
+  /////////    
+
+  new SpanAccessory();                                    // The Accessory for "LED 2" follows the same pattern as that of "LED 1"
   
     new Service::AccessoryInformation();    
-      new Characteristic::Identify();                       
-
-  //  new Service::LightBulb();                       // Same as above, this line is deleted...
-  //    new Characteristic::On();                     // This line is also deleted...
+      new Characteristic::Identify();                   
+      new Characteristic::Name("LED 2");
   
-    new DEV_LED(17);                                  // ...and replaced with a single line that instantiates a second DEV_LED Service on Pin 17
+    new DEV_LED(17);                                      // Note how the same DEV_LED structure is used create a second LED attached to a different pin
 
 } // end of setup()
 
