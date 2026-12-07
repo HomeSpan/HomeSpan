@@ -40,7 +40,7 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
     power=new Characteristic::On();     
                 
     level=new Characteristic::Brightness(50);       // NEW! Instantiate the Brightness Characteristic with an initial value of 50% (same as we did in Example 4)
-    level->setRange(0,100,10);                      // NEW! This sets the range of the Brightness to be from a min of 5%, to a max of 100%, in steps of 10%
+    level->setRange(0,100,10);                      // NEW! This sets the range of the Brightness to be from a min of 0%, to a max of 100%, in steps of 10%
 
     this->ledPin=new LedPin(pin);                   // NEW! Configures a PWM LED for output to the specified pin.  Note pinMode() does NOT need to be called in advance
     
