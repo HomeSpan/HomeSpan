@@ -72,7 +72,7 @@ struct DEV_AirQualitySensor : Service::AirQualitySensor {     // A standalone Ai
 
   } // end constructor
 
-  void loop(){
+  void loop() override {
 
     // Note we are NOT updating the Nitrogen Dioxide Density Characteristic.  This should therefore remain steady at its initial value of 700.0
 
