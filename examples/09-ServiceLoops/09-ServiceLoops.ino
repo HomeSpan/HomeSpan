@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,9 +30,9 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 12: Service Loops (and Event Notifications)    //
-//             * implementing a Temperature Sensor        //
-//             * implementing an Air Quality Sensor       //
+// Example 9: Service Loops (and Event Notifications)     //
+//            * implementing a Temperature Sensor         //
+//            * implementing an Air Quality Sensor        //
 //                                                        //
 ////////////////////////////////////////////////////////////
 
@@ -71,7 +71,7 @@ void setup() {
   // within loop() you can determine when it's time for a new sensor read, or when to perform some other action.
 
   // NOTE: It it NOT recommended to continuously change Characteristic values using setVal() as this will generate a lot of network traffic since HomeSpan
-  // sends Event Notifications bck to all registered HomeKit Controllers.  It's fine to perform internal calculations, generate signals on different pins,
+  // sends Event Notifications back to all registered HomeKit Controllers.  It's fine to perform internal calculations, generate signals on different pins,
   // and perform any other internal actions you may need as frequently as you require.  But limit the use of setVal() to a reasonable frequency, such as maybe
   // one per minute for a temperature sensor.  Do not use setVal() unless the value of the Characteristic changes, but do use it to immediately inform HomeKit of
   // something time-sensitive, such as a door opening, or a smoke alarm triggering.
@@ -87,23 +87,17 @@ void setup() {
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
+  homeSpan.setLogLevel(1);
+  
+  homeSpan.begin(Category::Sensors,"HomeSpan Sensors");
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      
-  new SpanAccessory();
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("Temp Sensor");
-    new DEV_TempSensor();                                                                // Create a Temperature Sensor (see DEV_Sensors.h for definition)
+  SPAN_ACCESSORY("Sensor Bridge");                  // The Bridge Accessory
 
-  new SpanAccessory();
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("Air Quality");  
-    new DEV_AirQualitySensor();                                                          // Create an Air Quality Sensor (see DEV_Sensors.h for definition)
+  SPAN_ACCESSORY("Room Temp");                      // A Temperature Sensor Accessory      
+    new DEV_TempSensor();                             // Create a Temperature Sensor (see DEV_Sensors.h for definition)
+
+  SPAN_ACCESSORY("Room Air");                       // An Air Quality Sensor Accessory      
+    new DEV_AirQualitySensor();                       // Create an Air Quality Sensor (see DEV_Sensors.h for definition)
 
 } // end of setup()
 

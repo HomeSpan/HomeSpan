@@ -16,10 +16,9 @@ struct DEV_TempSensor : Service::TemperatureSensor {     // A standalone Tempera
     // of Celsius or Fahrenheit for each Service, it does not appear to work as advertised.
     
     temp=new Characteristic::CurrentTemperature(-10.0);        // instantiate the Current Temperature Characteristic
-    temp->setRange(-50,100);                                  // expand the range from the HAP default of 0-100 to -50 to 100 to allow for negative temperatures
+    temp->setRange(-50,100);                                   // expand the range from the HAP default of 0-100 to -50 to 100 to allow for negative temperatures
         
-    Serial.print("Configuring Temperature Sensor");           // initialization message
-    Serial.print("\n");
+    LOG0("Configuring Temperature Sensor\n");                  // initialization message
 
   } // end constructor
 
@@ -36,7 +35,7 @@ struct DEV_TempSensor : Service::TemperatureSensor {     // A standalone Tempera
   // setVal() can determine the type from the argument you specify.  If there is any chance of ambiguity, you can always specifically
   // cast the argument such: setVal((float)temperature).
 
-  void loop(){
+  void loop() override {
 
     if(temp->timeVal()>5000){                               // check time elapsed since last update and proceed only if greater than 5 seconds
       float temperature=temp->getVal<float>()+0.5;          // "simulate" a half-degree temperature change...
@@ -45,9 +44,7 @@ struct DEV_TempSensor : Service::TemperatureSensor {     // A standalone Tempera
       
       temp->setVal(temperature);                            // set the new temperature; this generates an Event Notification and also resets the elapsed time
       
-      LOG1("Temperature Update: ");
-      LOG1(temperature*9/5+32);
-      LOG1("\n");            
+      LOG1("Temperature Update: %.1f F\n",temperature*9/5+32);
     }
     
   } // loop
@@ -71,8 +68,7 @@ struct DEV_AirQualitySensor : Service::AirQualitySensor {     // A standalone Ai
     o3Density=new Characteristic::OzoneDensity(300.0);                    // instantiate the Ozone Density Characteristic and set initial value to 300.0
     no2Density=new Characteristic::NitrogenDioxideDensity(700.0);         // instantiate the Nitrogen Dioxide Density Characteristic and set initial value to 700.0
     
-    Serial.print("Configuring Air Quality Sensor");   // initialization message
-    Serial.print("\n");
+    LOG0("Configuring Air Quality Sensor\n");                 // initialization message
 
   } // end constructor
 
@@ -92,26 +88,27 @@ struct DEV_AirQualitySensor : Service::AirQualitySensor {     // A standalone Ai
       
 //////////////////////////////////
 
-// What you should see in your HomeKit Application
-// -----------------------------------------------
+// What you should see in the Home App
+// -----------------------------------
 
-// If you load the above example, your HomeKit App should display two new tiles: one labeled "Temp Sensor" and the other labeled "Air Quality".
-// The Temp Sensor tile should indicate a temperature in the range of 10C to 35C (50F to 95F), which automatically increments and updates 0.5C every 5 seconds. 
-// The Air Quality tile should cycle through "quality" states once every 10 seconds.  States are displayed in HomeKit as "Unknown", "Excellent", "Good", "Fair",
+// If you load the above example, your Home App should display two new ICONS (not TILES): one labeled "Room Temp" and the other labeled "Room Air".
+// The Temp Sensor Icon should indicate a temperature in the range of 10C to 35C (50F to 95F), which automatically increments and updates 0.5C every 5 seconds. 
+// The Air Quality Icon should cycle through "quality" states once every 10 seconds.  States are displayed in HomeKit as "Unknown", "Excellent", "Good", "Fair",
 // "Inferior" and "Poor".
 
-// Note that HomeKit only displays the values of a subset of Characteristics within the tile itself.  In the case of an Air Quality Sensor,
-// only the quality state of the Air Quality is displayed.  To see the values of other Characteristics, such as Ozone Density and Nitrogen Dioxide Density, you need to click
-// on the tile, AND open the settings screen (it would be nicer if HomeKit displayed these values on the control screen instead of making you open the settings screen).
-// On the setting screen you should see the values of all three of the Characteristics we instantiated: Air Quality, Nitrogen Dioxide Density, and Ozone Density.
-// Both the Air Quality and Ozone Density should change every 10 seconds.  The Nitrogen Dioxide Density should remain steady at the initial value of 700.0, since we
-// never use setVal() to update this Characteristic.
+// Note that for sensor Services that support multiple value Characteristics, the Home App typically just displays one of the values under the Icon. For example,
+// in the case of an Air Quality Sensor, only the quality state of the Air Quality is displayed.  To see the values of other Characteristics, such as Ozone Density
+// and Nitrogen Dioxide Density, you need to click the Icon to open the Settings Panel where you should see the values of all three of the Characteristics we
+// instantiated: Air Quality, Nitrogen Dioxide Density, and Ozone Density. Both the Air Quality and Ozone Density should change every 10 seconds.
+// The Nitrogen Dioxide Density should remain steady at the initial value of 700.0, since we never use setVal() to update this Characteristic.
 
-// If you run HomeSpan at a VERBOSITY level of 2 (as specified in the library's Settings.h file), you can see that under the hood HomeSpan is sending Event Notification
-// messages to all registered controllers every 5 seconds for the Temp Sensor, and every 5 and 10 seconds for the Air Quality Sensor.  If you look carefully you'll see that
-// the Event Notification message for the Air Quality Sensor only include two values - one for the Air Quality state and one for the Ozone Density.  HomeSpan is NOT
-// sending a value for the Nitrogen Dioxide Density Characteristic since it has not been changed with a setVal() function.  
+// If you run HomeSpan at a LOG Level of 2, you can see that under the hood HomeSpan is sending Event Notification messages to all registered controllers every 5 seconds
+// for the Temp Sensor, and every 5 and 10 seconds for the Air Quality Sensor.  If you look carefully you'll see that the Event Notification message for the Air Quality Sensor
+// only include two values - one for the Air Quality state and one for the Ozone Density.  HomeSpan is NOT sending a value for the Nitrogen Dioxide Density Characteristic
+// since it has not been changed with a setVal() function.  
 
 // FINAL NOTE: The number of decimals HomeKit displays for temperature in the HomeKit app is independent of the step size of the value itself.  This seems to be
 // hardcoded by HomeKit: for Fahrenheit a Temperature Sensor tile shows no decimals and ROUNDS to the nearest whole degree (e.g. 72, 73, 74 degrees); for Celsius
 // the tile allows for half-degree resolution and ROUNDS accordingly (e.g. 22.7 is displayed as 22.5 and 22.8 is displayed as 23.0).
+
+
