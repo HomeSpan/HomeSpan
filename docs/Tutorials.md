@@ -50,10 +50,10 @@ Example 7 illustrates how to add log messages to your HomeSpan sketch.  The conf
 * using the `updated()` method to determine if HomeKit has requested an update to a particular Characteristic
 * using the `SPAN_ACCESSORY()` macro to replace a very common set of 4 lines frequently used to create and name an Accessory
 
-### [Example 10 - RGB_LED](../examples/10-RGB_LED)
-Example 10 illustrates how to control an RGB LED to set any color and brightness.  New HomeSpan API topics covered in this example include:
+### [Example 8 - RGB_LED](../examples/08-RGB_LED)
+Example 8 illustrates how to control a common-cathode RGB LED to set any color and brightness.  New HomeSpan API topics covered in this example include:
 
-* converting HomeKit Hue/Saturation/Brightness levels to Red/Green/Blue levels using `PwmPin::HSVtoRGB()`
+* converting HomeKit Hue/Saturation/Brightness levels to Red/Green/Blue levels using `LedPin::HSVtoRGB()`
 * using the optional template functionality of `getVal()`, such as `getVal<float>()`
 
 ### [Example 11 - ServiceNames](../examples/11-ServiceNames)
