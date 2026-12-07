@@ -42,8 +42,8 @@ Example 6 changes Example 5 so that LED #2 is now dimmable, instead of just on/o
 * setting the brightness of an LED using the LedPin `set()` method
 * storing similar derived Service classes in the same \*.h file for ease of use
 
-### [Example 7 - MessageLogging](../examples/09-MessageLogging)
-Example 7 illustrates how to add log messages to your HomeSpan sketch.  The configuration is the same as in Example 7 except for the inclusion of new log messages.  New HomeSpan API topics covered in this example include:
+### [Example 7 - MessageLogging](../examples/07-MessageLogging)
+Example 7 illustrates how to add log messages to your HomeSpan sketch.  The configuration is the same as in Example 6 except for the inclusion of new log messages.  New HomeSpan API topics covered in this example include:
 
 * using the `LOG0()`, `LOG1()`, and `LOG2()` macros to create log messages for different log levels
 * setting the initial log level for a sketch with the `homeSpan.setLogLevel()` method
