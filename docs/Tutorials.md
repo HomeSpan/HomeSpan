@@ -56,8 +56,8 @@ Example 8 illustrates how to control a common-cathode RGB LED to set any color a
 * converting HomeKit Hue/Saturation/Brightness levels to Red/Green/Blue levels using `LedPin::HSVtoRGB()`
 * using the optional template functionality of `getVal()`, such as `getVal<float>()`
 
-### [Example 12 - ServiceLoops](../examples/12-ServiceLoops)
-Example 12 introduces HomeKit *Event Notifications* to implement two new accessories - a Temperature Sensor and an Air Quality Sensor.  Of course we won't actually have these physical devices attached to the ESP32 for the purpose of this example, but we will simulate "reading" their properties on a periodic basis, and notify HomeKit of any changed values.  New HomeSpan API topics covered in this example include:
+### [Example 9 - ServiceLoops](../examples/09-ServiceLoops)
+Example 9 introduces HomeKit *Event Notifications* to implement two new accessories - a Temperature Sensor and an Air Quality Sensor.  Of course we won't actually have these physical devices attached to the ESP32 for the purpose of this example, but we will simulate "reading" their properties on a periodic basis, and notify HomeKit of any changed values.  New HomeSpan API topics covered in this example include:
 
 * implementing the virtual `loop()` method in a derived Service
 * keeping track of elapsed time since the last update of a Characteristic with the `timeVal()` method
