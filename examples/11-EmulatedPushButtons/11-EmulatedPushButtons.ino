@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 14: Emulated PushButtons                       //
+// Example 11: Emulated PushButtons                       //
 //                                                        //
 ////////////////////////////////////////////////////////////
 
@@ -48,7 +48,7 @@ void setup() {
    // again.
    //
    // Though HomeKit does not contain such a Characteristic, it's easy to emulate in HomeSpan.  To do so, simply
-   // define a Service with a boolen Characteristic (such as the On Characteristic), and create an update()
+   // define a Service with a boolen Characteristic (such as the On() Characteristic), and create an update()
    // method to peform the operations to be executed when the "pushbutton" is "pressed" (i.e. set to true).
    // 
    // You could stop there and have something in HomeKit that acts like a pushbutton, but it won't look like a
@@ -66,31 +66,22 @@ void setup() {
    // with loop() methods in the prior two examples, except a lot simpler since the only logic is to set the value
    // of a Characteristic to "off" after a few seconds using timeVal() and setVal().
    //
-   // Example 14 demonstrates this by implementing a "pushbutton" Service to blink an LED three times.  By itself, this
+   // Example 11 demonstrates this by implementing a "pushbutton" Service to blink an LED three times.  By itself, this
    // is not very useful.  But it is a good model for showing how to implement an IR LED that sends a Volume-Up command to
    // a TV; or an RF Transmitter to control to some remote device, like a ceiling fan.
    //
    // All the functionality is wrapped up in a newly-defined "DEV_Blinker" Service, which can be found in DEV_Blinker.h.
-   // This new Service is a copy of the DEV_LED service from Example 9, with modifications to make it into a generic
-   // blinking LED.  As usual, changes and new lines between this Example 14, and original Example 9, are notably commented.
-  
+   // This new Service is a similar to the DEV_LED service from Example 5, with modifications to make it into a generic
+   // blinking LED.
+
+   // Note that in this sketch there is only one operating Accessory so we don't need to configure as a Bridge
+
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
+  homeSpan.begin(Category::Lighting,"HomeSpan Blinker");
   
-  // Defines the Bridge Accessory
- 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-  
-  // *** NEW *** defines an LED Blinker Accessory attached to pin 16 which blinks 3 times
-
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("LED Blinker");
-    new DEV_Blinker(16,3);                                                      // DEV_Blinker takes two arguments - pin, and number of times to blink
+  SPAN_ACCESSORY("LED Blinker");                            // The LED BLinker Accessory
+    new DEV_Blinker(16,3);                                  // DEV_Blinker takes two arguments - pin, and number of times to blink
 
 } // end of setup()
 

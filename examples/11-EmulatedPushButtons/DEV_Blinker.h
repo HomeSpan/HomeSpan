@@ -14,7 +14,7 @@
 // In practice, pushbuton emulation is used for very short routines, such as driving
 // an IR LED or an RF transmitter to send a code to a remote device.
 
-// New and changed lines in comparison with Example 9 are noted as "NEW!"
+// New and changed lines in comparison with Example 5 are noted as "NEW!"
 
 struct DEV_Blinker : Service::LightBulb {           // LED Blinker
 
@@ -31,19 +31,15 @@ struct DEV_Blinker : Service::LightBulb {           // LED Blinker
     this->nBlinks=nBlinks;                           // NEW! number of blinks
     pinMode(ledPin,OUTPUT);                         
     
-    Serial.print("Configuring LED Blinker: Pin=");   // initialization message
-    Serial.print(ledPin);
-    Serial.print("  Blinks=");                       // NEW! add output message for number of blinks
-    Serial.print(nBlinks);
-    Serial.print("\n");
+    LOG0("Configuring LED Blinker: Pin=%d  Blinks=%d\n",ledPin,nBlinks);   // initialization message
 
   } // end constructor
 
-  boolean update(){                              // update() method
+  boolean update() override {                     // update() method
 
     // NEW! Instead of turning on or off the LED according to newValue, we blink it for
     // the number of times specified, and leave it in the off position when finished.
-    // This line is deleted...
+    // This line from Example 5 is deleted...
     
     // digitalWrite(ledPin,power->getNewVal());      
 
@@ -51,9 +47,7 @@ struct DEV_Blinker : Service::LightBulb {           // LED Blinker
 
     if(power->getNewVal()){                       // check to ensure HomeKit is requesting we "turn on" this device (else ignore)
 
-      LOG1("Activating the LED Blinker on pin=");
-      LOG1(ledPin);
-      LOG1("\n");
+      LOG0("Activating the LED Blinker on pin=%d\n",ledPin);
 
       for(int i=0;i<nBlinks;i++){                     // loop over number of blinks specified
         digitalWrite(ledPin,HIGH);                    // turn pin on
@@ -75,10 +69,10 @@ struct DEV_Blinker : Service::LightBulb {           // LED Blinker
   // NEW! Here we implement a very simple loop() method that checks to see if the power Characteristic
   // is "on" for at least 3 seconds.  If so, it resets the value to "off" (false).
 
-  void loop(){
+  void loop() override {
 
     if(power->getVal() && power->timeVal()>3000){   // check that power is true, and that time since last modification is greater than 3 seconds 
-      LOG1("Resetting Blinking LED Control\n");     // log message  
+      LOG0("Resetting Blinking LED Control\n");     // log message  
       power->setVal(false);                         // set power to false
     }      
     
