@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 16: Stateless Programmable Switches            //
+// Example 13: Stateless Programmable Switches            //
 //                                                        //
 ////////////////////////////////////////////////////////////
 
@@ -39,15 +39,15 @@
 
 void setup() {
 
-  // Example 16 does not introduce any new HomeSpan functionality, but instead showcases a unique feature of HomeKit that you can readily access with HomeSpan.
+  // Example 13 does not introduce any new HomeSpan functionality, but instead showcases a unique feature of HomeKit that you can readily access with HomeSpan.
   // In all prior examples we used the ESP32 to control a local appliance - something connected directly to the ESP32 device.  We've then seen how you can control
   // the device via HomeKit's iOS or MacOS Home App, or by the addition of local pushbuttons connected directly to the ESP32 device.
 
   // In this example we do the opposite, and use buttons on the ESP32 to control OTHER HomeKit devices.
   
-  // To do so, we use HomeKit's Stateless Programmable Switch Service.  Similar to other read-only Services, such as the Temperature and Air Quality Sensors 
-  // fully explored in Example 12, the Stateless Programmable Switch Service only listens for event notifications coming from HomeSpan and does not try to control
-  // or update anything on the HomeSpan Device.  More specifically, the Stateless Programmable Switch Service listens for notifications of a SINGLE, DOUBLE,
+  // To do so, we use HomeSpan's StatelessProgrammableSwitch() Service.  Similar to other read-only Services, such as the Temperature and Air Quality Sensors 
+  // fully explored in Example 9, the StatelessProgrammableSwitch() Service only listens for event notifications coming from HomeSpan and does not try to control
+  // or update anything on the HomeSpan Device.  More specifically, the StatelessProgrammableSwitch() Service listens for notifications of a SINGLE, DOUBLE,
   // or LONG button press coming from HomeSpan.
   
   // What these button presses mean is outside the control of HomeSpan.  Instead, you program their actions directly in the Home App.  In this fashion, HomeSpan
@@ -62,24 +62,16 @@ void setup() {
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
-
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify();
-
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("PushButton Switches");
+  homeSpan.begin(Category::Switches,"HomeSpan Switches");
 
     // We've written DEV_ProgButton to take two arguments.  The first is a pin number that DEV_ProgButton.h uses to create a SpanButton.  The second is an index number
     // that HomeKit uses as a label when you program the actions of each button in the Home App.  The numbers do not have to be sequential, nor start with 1.  They just need
     // to be unique so HomeKit can distinguish them.  Note that HomeKit does not require index numbers if you only have one Stateless Programmable Switch Service within any
     // given Accessory.  Since we have two, we must specify two unique index numbers.
     
-    new DEV_ProgButton(23,1);       // create Stateless Programmable Switch Service on pin 23 with index=1
-    new DEV_ProgButton(5,2);        // create Stateless Programmable Switch Service on pin 5 with index=2
+  SPAN_ACCESSORY("Remote Switches");
+    new DEV_ProgButton(23,5);             // create Stateless Programmable Switch Service on pin 23 with index=5
+    new DEV_ProgButton(5,8);              // create Stateless Programmable Switch Service on pin 5 with index=8
  
 } // end of setup()
 
