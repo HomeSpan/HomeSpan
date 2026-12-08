@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 15: Real PushButtons                           //
+// Example 12: Real PushButtons                           //
 //             * manually controlling a Dimmable LED      //
 //                                                        //
 //                                                        //
@@ -41,7 +41,7 @@
 
 void setup() {
 
-  // In Example 14 we saw how to emulate a PushButton tile within HomeKit by automatically resetting a Characteristic so that
+  // In Example 11 we saw how to emulate a PushButton tile within HomeKit by automatically resetting a Characteristic so that
   // it "turns off" after a short period of time.  However, sometimes we want to be able to physically control a device with actual
   // PushButtons (or momentary switches) that trigger an action, such as turning on a light or fan, or opening a garage door.
   // Additionally, we want HomeKit to reflect any changes in the device as a result of such manual actions - HomeKit should know
@@ -97,7 +97,7 @@ void setup() {
   //
   // where "pin" is the pin number of the PushButton that was triggered, and pressType is set to 0 for a SINGLE press, 1 for a DOUBLE press,
   // and 2 for a LONG press.  You can also use the pre-defined constants SpanButton::SINGLE, SpanButton::DOUBLE, and SpanButton::LONG in place
-  // of the numbers 0, 1, and 2 (this is recommended, though you will see in Example 16 why these integers can't be replaced by an C++ enum class).
+  // of the numbers 0, 1, and 2 (this is recommended, though you will see in Example 16 why these integers can't be replaced by a C++ enum class).
   
   // Of course you can replace the variables "pin" and "pressType" with your own names.  The only requirement is the definition conform to
   // the "void button(int, int)" signature.  When HomeSpan first starts up it checks all Services containing one or more SpanButton() instances to
@@ -105,15 +105,15 @@ void setup() {
   // happens if you instantiate a SpanButton() but forget to create the button() method, or you create it with the wrong parameters. But nothing good
   // happens either - button presses are just ignored.
   //
-  // C++ Note:  For an extra check, you can also place the the contextual keyword "override" after your method definition as such:
+  // C++ Note:  For an extra check, you should also place the the contextual keyword "override" after your method definition as such:
   //
   //    void button(int buttonPin, int pressType) override {...your code...}
   //
   // Doing so allows the compiler to check that you are indeed over-riding the base class button() method and not inadvertently creating a new
   // button() method with an incorrect signature that will never be called by SpanButton().  In fact, you could add "override" to the definition
-  // of your update() and loop() methods as well, since these are always supposed to over-ride the base-class method.
+  // of your update() and loop() methods as well, as we've already done in all prior Examples.
 
-  // To demonstrate how SpanButtons works in practice, we will implement a Dimmable LED starting with the same LED code use in Example 11,
+  // To demonstrate how SpanButtons works in practice, we will implement a Dimmable LED starting with the same Dimmable LED code use in Example 6,
   // but with 3 SpanButton() objects performing different functions that showcase the different types of presses.
   //
   //  * A "power" SpanButton that will toggle the power in response a SINGLE press, turn on the power and set the brightness to a "favorite" level
@@ -125,23 +125,17 @@ void setup() {
   //  * A "lower brightness" SpanButton that will decrease the brightness by 1% in response to a SINGLE press, repeatedly decrease the brightness
   //    by 10% in response to a LONG press, and jump to the minimum brightness in response to a DOUBLE press.
   
-  // As usual, all the code is implemented in DEV_LED.h, with NEW! comments highlighting changes from Example 11.  You'll also notice that we've
+  // As usual, all the code is implemented in DEV_LED.h, with NEW! comments highlighting notable change.  You'll also notice that we've
   // extended the constructor for this version of our derived Dimmable LED Service to include the pin numbers for each of our buttons.
   // See DEV_LED.h for details.
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
+  homeSpan.setLogLevel(1);
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
+  homeSpan.begin(Category::Lighting,"HomeSpan PushButtons");
 
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("PushButton LED");
-    
+  SPAN_ACCESSORY("PushButton LED");           // The Dimmable LED Accessory (note no Bridge Accessory needed in this example)  
     new DEV_DimmableLED(17,23,5,18);          // NEW! added three extra arguments to specify the pin numbers for three SpanButtons() - see DEV_LED.h
  
 } // end of setup()

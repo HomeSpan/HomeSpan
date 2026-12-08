@@ -5,7 +5,7 @@
 
 struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
 
-  // This version of the Dimmable LED Service is similar to the one last used in Example 11, but now includes support for 3 physical PushButtons
+  // This version of the Dimmable LED Service is similar to the one last used in Example 6, but now includes support for 3 physical PushButtons
   // performing the following actions:
   //
   // power button:  SHORT press toggles power on/off; LONG press saves current brightness as favorite level; DOUBLE press sets brightness to favorite level
@@ -27,7 +27,6 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
     power=new Characteristic::On();     
                 
     level=new Characteristic::Brightness(favoriteLevel);       // Brightness Characteristic with an initial value equal to the favorite level
-    level->setRange(5,100,1);                                  // sets the range of the Brightness to be from a min of 5%, to a max of 100%, in steps of 1%
 
     // NEW!  Below we create three SpanButton() objects.  In the first we specify the pin number, as required, but allow SpanButton() to use
     // its default values for a LONG press (2000 ms), a SINGLE press (5 ms), and a DOUBLE press (200 ms).  In the second and third we change the
@@ -46,30 +45,19 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
     this->lowerPin=lowerPin;                        // NEW! save decrease brightness pushbutton pin number
     this->ledPin=new LedPin(pin);                   // configures a PWM LED for output to the specified pin
 
-    Serial.print("Configuring Dimmable LED: Pin="); // initialization message
-    Serial.print(ledPin->getPin());
-    Serial.print("\n");
+    LOG0("Configuring Dimmable LED: Pin=%d\n",ledPin->getPin()); // initialization message
     
   } // end constructor
 
-  boolean update(){                              // update() method
+  boolean update() override {                       // update() method
 
-    LOG1("Updating Dimmable LED on pin=");
-    LOG1(ledPin->getPin());
-    LOG1(":  Current Power=");
-    LOG1(power->getVal()?"true":"false");
-    LOG1("  Current Brightness=");
-    LOG1(level->getVal());
+    LOG1("Updating Dimmable LED on pin=%d  Current Power=%s  Current Brightness=%d%%  |",ledPin->getPin(),power->getVal()?"ON":"OFF",level->getVal());
   
-    if(power->updated()){
-      LOG1("  New Power=");
-      LOG1(power->getNewVal()?"true":"false");
-    }
+    if(power->updated())
+      LOG1("  New Power=%s",power->getNewVal()?"ON":"OFF");
 
-    if(level->updated()){
-      LOG1("  New Brightness=");
-      LOG1(level->getNewVal());
-    } 
+    if(level->updated())
+      LOG1("  New Brightness=%d%%",level->getNewVal()); 
 
     LOG1("\n");
     
@@ -83,11 +71,7 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
 
   void button(int pin, int pressType) override {
 
-    LOG1("Found button press on pin: ");            // always a good idea to log messages
-    LOG1(pin);
-    LOG1("  type: ");
-    LOG1(pressType==SpanButton::LONG?"LONG":(pressType==SpanButton::SINGLE)?"SINGLE":"DOUBLE");
-    LOG1("\n");
+    LOG1("Found button press on pin: %d  type: %s\n",pin,pressType==SpanButton::LONG?"LONG":(pressType==SpanButton::SINGLE)?"SINGLE":"DOUBLE");
 
     int newLevel;
 
@@ -102,10 +86,9 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
       } else
       
       if(pressType==SpanButton::LONG) {             // if a LONG press of the power button...
-        favoriteLevel=level->getVal();              // ...save the current brightness level
-        LOG1("Saved new brightness level=");        // ...and output log message
-        LOG1(favoriteLevel);
-        LOG1("\n");        
+        favoriteLevel=level->getVal();                          // ...save the current brightness level
+        LOG1("Saved new brightness level=%d\n",favoriteLevel);  // ...and output log message
+
         ledPin->set((1-power->getVal())*level->getVal());       // blink the LED to indicate new level has been saved
         delay(100);
         ledPin->set((1-power->getVal())*level->getVal());
