@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 13: Target States and Current States           //
+// Example 10: Target States and Current States           //
 //             * implementing a Garage Door Opener        //
 //             * implementing a motorized Window Shade    //
 //                                                        //
@@ -41,23 +41,23 @@
 
 void setup() {
 
-  // In Example 12 we saw how to implement the loop() method for a Service to continuously monitor our device and periodically report
+  // In Example 9 we saw how to implement the loop() method for a Service to continuously monitor our device and periodically report
   // changes in one or more Characteristics back to HomeKit using setVal() and timeVal().  In that example we implemented passive sensors
   // that operated independently and required no input from the user, which meant we did not need to implement any update() methods.
 
-  // In this Example 13 we demonstrate the simultaneous use of both the update() and loop() methods by implementing two new Services:
+  // In this Example 10 we demonstrate the simultaneous use of both the update() and loop() methods by implementing two new Services:
   // a Garage Door Opener and a motorized Window Shade.  Both examples showcase HomeKit's Target-State/Current-State framework.
   // For physical devices that take time to operate (such as closing a door), HomeKit Services typically use:
   
-  //    * one Characteristic that HomeKit sets via update() requests to HomeSpan, and that represent a desired target state,
-  //      such as opened, closed, or in some cases a percentage opened or closed; and
+  //    * writeable "Target State" Characteristics that are driven by HomeKit and transmitted to HomeSpan as an update() request.  These
+  //      are usually driven by user input in the Home App, such as requesting a door to open or a window shade to the close; and
   
-  //    * one read-only Characteristic that HomeSpan use to track the current state of the device in the loop() method, as well as
-  //      report back changes to HomeKit using setVal().
+  //    * readable "Current State" Characteristics that HomeSpan uses to track the current state of the device in the loop() method,
+  //      as well as to report back changes to HomeKit using the setVal() method.
   
   // Not all HomeKit Services utilize the same Characteristics to define target and current states.  Some Services use Characteristics
   // that are specific to that one Service, whereas others use more generic Characteristics.  The common theme seems to be that HomeKit
-  // guesses the actions a device is taking, and updates it tile's icon accordingly, by comparing the value of the target state
+  // guesses the actions a device is taking, and updates its Accessory Tile accordingly, by comparing the value of the target state
   // Characteristic it sets, and the current state Characteristic it receives in the form of Event Notifications.  When they are the same,
   // HomeKit assumes the physical device has reached the required position.  When they differ, HomeKit assumes something will be opening,
   // closing, raising, lowering, etc. Sometimes a little experimenting and a lot of trial and error is required to fully understand how
@@ -76,23 +76,17 @@ void setup() {
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
+  homeSpan.setLogLevel(1);
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("Garage Door");
-    new DEV_GarageDoor();                                                               // Create a Garage Door Opener (see DEV_DoorsWindows.h for definition)
+  homeSpan.begin(Category::GarageDoorOpeners,"HomeSpan Garage");      // we can choose the Garage Door Category even though our example also has a Window Shade
 
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("Window Shade");
-    new DEV_WindowShade();                                                              // Create a motorized Window Shade (see DEV_DoorsWindows.h for definition)
+  SPAN_ACCESSORY("Door and Window Bridge");                  // The Bridge Accessory
+
+  SPAN_ACCESSORY("Garage Door");                             // A Garage Door Accessory
+    new DEV_GarageDoor();                                      // Create a motorized Garage Door Opener (see DEV_DoorsWindows.h for definition)
+
+  SPAN_ACCESSORY("Window Shade");                            // A Window Share Accessory
+    new DEV_WindowShade();                                     // Create a motorized Window Shade (see DEV_DoorsWindows.h for definition)
 
 } // end of setup()
 

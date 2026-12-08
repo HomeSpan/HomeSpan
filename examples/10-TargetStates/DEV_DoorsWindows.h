@@ -31,14 +31,11 @@ struct DEV_GarageDoor : Service::GarageDoorOpener {    // A Garage Door Opener
     obstruction=new Characteristic::ObstructionDetected(Characteristic::ObstructionDetected::NOT_DETECTED);   // this works
 //  obstruction=new Characteristic::ObstructionDetected(obstruction->NOT_DETECTED);                           // this would produce a compiler error (try it and see)
     
-    Serial.print("Configuring Garage Door Opener");   // initialization message
-    Serial.print("\n");
+    LOG0("Configuring Garage Door Opener\n");   // initialization message
 
   } // end constructor
 
-  boolean update(){                              // update() method
-
-    // see HAP Documentation for details on what each value represents
+  boolean update() override {                       // update() method
 
     if(target->getNewVal()==target->OPEN){          // HomeKit is requesting the door to be in OPEN position
       LOG1("Opening Garage Door\n");
@@ -54,7 +51,7 @@ struct DEV_GarageDoor : Service::GarageDoorOpener {    // A Garage Door Opener
   
   } // update
 
-  void loop(){                                     // loop() method
+  void loop() override {                           // loop() method
 
     if(current->getVal()==target->getVal())        // if current-state matches target-state there is nothing do -- exit loop()
       return;
@@ -71,8 +68,11 @@ struct DEV_GarageDoor : Service::GarageDoorOpener {    // A Garage Door Opener
     // This last bit of code only gets called if the door is in a state that represents actively opening or actively closing.
     // If there is an obstruction, the door is "stopped" and won't start again until the HomeKit Controller requests a new open or close action
 
-    if(target->timeVal()>5000)                     // simulate a garage door that takes 5 seconds to operate by monitoring time since target-state was last modified
+    if(target->timeVal()>5000){                    // simulate a garage door that takes 5 seconds to operate by monitoring time since target-state was last modified
       current->setVal(target->getVal());           // set the current-state to the target-state
+
+      LOG1("Garage Door %s\n",(target->getVal()==target->OPEN)?"OPEN":"CLOSED");
+    }
        
   } // loop
   
@@ -82,22 +82,20 @@ struct DEV_GarageDoor : Service::GarageDoorOpener {    // A Garage Door Opener
 
 struct DEV_WindowShade : Service::WindowCovering {     // A motorized Window Shade with Hold Feature
 
-  SpanCharacteristic *current;                     // reference to a "generic" Current Position Characteristic (used by a variety of different Service)
-  SpanCharacteristic *target;                      // reference to a "generic" Target Position Characteristic (used by a variety of different Service)
+  SpanCharacteristic *current;                     // reference to a "generic" Current Position Characteristic (used by a variety of different Services)
+  SpanCharacteristic *target;                      // reference to a "generic" Target Position Characteristic (used by a variety of different Services)
 
   DEV_WindowShade() : Service::WindowCovering(){       // constructor() method
         
-    current=new Characteristic::CurrentPosition(0);     // Window Shades have positions that range from 0 (fully lowered) to 100 (fully raised)
-    
+    current=new Characteristic::CurrentPosition(0);     // Window Shades have positions that range from 0 (fully lowered) to 100 (fully raised) 
     target=new Characteristic::TargetPosition(0);       // Window Shades have positions that range from 0 (fully lowered) to 100 (fully raised)
     target->setRange(0,100,10);                         // set the allowable target-position range to 0-100 IN STEPS of 10
         
-    Serial.print("Configuring Motorized Window Shade");   // initialization message
-    Serial.print("\n");
+    LOG0("Configuring Motorized Window Shade\n");   // initialization message
 
   } // end constructor
 
-  boolean update(){                              // update() method
+  boolean update() override {                       // update() method
 
     if(target->getNewVal()>current->getVal()){      // if the target-position requested is greater than the current-position, simply log a "raise" message  
       LOG1("Raising Shade\n");                      // ** there is nothing more to do - HomeKit keeps track of the current-position so knows raising is required
@@ -110,11 +108,12 @@ struct DEV_WindowShade : Service::WindowCovering {     // A motorized Window Sha
   
   } // update
 
-  void loop(){                                     // loop() method
+  void loop() override {                            // loop() method
 
     // Here we simulate a window shade that takes 5 seconds to move to its new target posiiton
     
     if(current->getVal()!=target->getVal() && target->timeVal()>5000){          // if 5 seconds have elapsed since the target-position was last modified...
+      LOG1("Shade now at %d%%\n",target->getVal());
       current->setVal(target->getVal());                                        // ...set the current position to equal the target position
     }
 
