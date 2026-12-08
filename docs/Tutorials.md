@@ -63,8 +63,8 @@ Example 9 introduces HomeKit *Event Notifications* to implement two new accessor
 * keeping track of elapsed time since the last update of a Characteristic with the `timeVal()` method
 * setting the value of a Characteristic and triggering an Event Notification with the `setVal()` method
 
-### [Example 13 - TargetStates](../examples/13-TargetStates)
-Example 13 demonstrates the simultaneous use of both the `update()` and `loop()` methods by implementing two new Services: a Garage Door Opener and a motorized Window Shade.  Both examples showcase HomeKit's Target-State/Current-State framework.  New HomeSpan API topics covered in this example include:
+### [Example 10 - TargetStates](../examples/10-TargetStates)
+Example 10 demonstrates the simultaneous use of both the `update()` and `loop()` methods by implementing two new Services: a Garage Door Opener and a motorized Window Shade.  Both examples showcase HomeKit's Target-State/Current-State framework.  New HomeSpan API topics covered in this example include:
 
 * using Enumerated Constants to set the values of Characteristics that represent discrete states (e.g. "raising", "closing")
 
