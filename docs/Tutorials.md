@@ -71,12 +71,16 @@ Example 10 demonstrates the simultaneous use of both the `update()` and `loop()`
 ### [Example 11 - EmulatedPushButtons](../examples/11-EmulatedPushButtons)
 Example 14 demonstrates how you can use the `setVal()` and `timeVal()` methods inside a Service's `loop()` method to create a tile in the Home App that emulates a pushbutton switch.  In this example pressing the tile in the Home App will cause it to turn on, blink an LED 3 times, and then turn off (just like a real pushbutton might do).
 
-### [Example 15 - RealPushButtons](../examples/15-RealPushButtons)
-This example introduces HomeSpan functionality that lets you easily connect real pushbuttons to any pin on your ESP32 device.  These pushbuttons can then be used to  manually control any appliance connected to the device, such as a lamp or fan.  In this example we implement 3 pushbuttons to control the power, brightness, and a "favorites" setting of an LED, using a combination of single, double, and long button presses.  Event Notifications are sent back to HomeKit using the `setVal()` method after each pushbutton press so that the Home App tiles immediately reflect your manual changes to the power and brightness of the LED.  New HomeSpan API topics covered in this example include:
+### [Example 12 - RealPushButtons](../examples/12-RealPushButtons)
+This example introduces HomeSpan functionality that lets you easily connect real pushbuttons to any pin on your ESP32 device.  These pushbuttons can then be used to manually control any appliance connected to the device, such as a lamp or fan.  In this example we implement 3 pushbuttons to control the power, brightness, and a "favorites" setting of an LED, using a combination of single, double, and long button presses.  Event Notifications are sent back to HomeKit using the `setVal()` method after each pushbutton press so that the Home App Tiles immediately reflect your manual changes to the power and brightness of the LED.  New HomeSpan API topics covered in this example include:
 
 * creating pushbutton objects on any ESP32 pin with `SpanButton()`
 * implementing the virtual `button()` method in a derived Service
 * parsing SINGLE, DOUBLE, and LONG button presses
+
+
+
+
 
 ### [Example 16 - ProgrammableSwitches](../examples/16-ProgrammableSwitches)
 Example 16 does not introduce any new HomeSpan functionality, but instead showcases a unique feature of HomeKit that you can readily access with HomeSpan.  In all prior examples we used the ESP32 to control a local appliance - something connected directly to the ESP32 device.  We've then seen how you can control the device via HomeKit's iOS or MacOS Home App, or by the addition of local pushbuttons connected directly to the ESP32 device. In this example we do the opposite, and use pushbuttons connected to the ESP32 to control OTHER HomeKit devices of any type.  To do so, we use HomeKit's Stateless Programmable Switch Service.
