@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 17: Linked Services                            //
+// Example 14: Linked Services                            //
 //             * implementing a multi-head Spa Shower     //
 //                                                        //
 ////////////////////////////////////////////////////////////
@@ -61,7 +61,7 @@
   // the linkage request.  But the reverse is not true.  If you implement a Service that requires other Linked Services (such as a Faucet) you MUST create those linkages for the 
   // Service to operate properly.
   
-  // Example 17 below demonstrates Linked Services by implementing a multi-head Spa Shower using one HAP Faucet Service and muliple HAP Valve Services.  As usual, we will create
+  // Example 14 below demonstrates Linked Services by implementing a multi-head Spa Shower using one HAP Faucet Service and muliple HAP Valve Services.  As usual, we will create
   // our own "child" Services from HAP's Faucet and Valve Services so we can add the logic required to implement our device.  However, instead of placing all that logic in separate
   // *.h files, we include them directly in the main sketch file (below) to illustrate an alternative way of organizing your sketch code.
 
@@ -76,65 +76,69 @@
 
 //////////////////////////////////////
 
-  // The HAP Valve Service requires both an Active Characteristic and an InUse Characteristic.  The Active Characteristic controls whether a Valve is open (active) or closed (inactive).
-  // This Characteristic is normally controlled by the user through the Home App.  The InUse Characteristic specifies whether there is water (or gas, etc.) actually flowing
+  // The HAP Valve Service requires both an Active() Characteristic and an InUse() Characteristic.  The Active() Characteristic controls whether a Valve is open (active) or closed (inactive).
+  // This Characteristic is normally controlled by the user through the Home App.  The InUse() Characteristic specifies whether there is water (or gas, etc.) actually flowing
   // through the Valve.  This is because opening a Valve does not necessarily mean water will be flowing.  There may be another real-world "master" Valve that also needs to be open
-  // before water can begin flowing. Or there may be another Service that must also be Active to enable water to flow through the Valve.  Hence, InUse can either be true or false
-  // if the Valve is open, but it can only be false if the Valve is closed. The Home App cannot change the InUse Characteristic.  It is only read by the Home App as a status.
+  // before water can begin flowing. Or there may be another Service that must also be Active() to enable water to flow through the Valve.  Hence, InUse() can either be true or false
+  // if the Valve is open, but it can only be false if the Valve is closed. The Home App cannot change the InUse() Characteristic.  It is only read by the Home App as a status.
 
   // It is possible to create a multi-valve Accessory where each Valve is controlled independently from the Home App, and HomeSpan uses internal logic to determine, based
   // on the combination of Valves that are open or closed, which Valves have water flowing (InUse=true) and which do not (InUse=false).
 
   // The HAP Faucet Service is used to create a "central control switch" for all the Valves linked to it.  The Home App displays each Valve as a small icon on the control
   // page of the Faucet.  Clicking a Valve icon toggles it open/close, and changes the icon accordingly.  However, water is not supposed to flow unless the Shower control switch
-  // itself is also turned on.  Thus, the logic you need to encode to implement a HAP Faucet is to set the InUse Characteristic of a Valve to true ONLY if the Valve is open
-  // AND the Shower is switched on.  If the Shower is then switched off, the Valve remains open, but the InUse Characteristic needs to be reset to false.  Similarly, if the Shower
-  // is switched back on, the InUse Characteristic of each Valve that is open needs to be set to true.  This mimics how an actual Shower with a central controlling switch
+  // itself is also turned on.  Thus, the logic you need to encode to implement a HAP Faucet is to set the InUse() Characteristic of a Valve to true ONLY if the Valve is open
+  // AND the Shower is switched on.  If the Shower is then switched off, the Valve remains open, but the InUse() Characteristic needs to be reset to false.  Similarly, if the Shower
+  // is switched back on, the InUse() Characteristic of each Valve that is open needs to be set to true.  This mimics how an actual Shower with a central controlling switch
   // would operate.
 
   // In addition, the Home App displays one of 4 status messages as you operate the Shower and Valve controls:
 
-  // OFF:      The Shower switch is OFF, AND the InUse Characteristic for EVERY Valve is set to FALSE (no water flowing anywhere);
-  // STOPPING: The Shower switch is OFF, BUT at least one Valve still has its InUse Characteristic set to TRUE.  Presumably this means the Valve is in the process of turning off;
-  // STARTING: The Shower switch is ON, BUT the InUse Characteristic for EVERY Valve is set to FALSE.  This indicates the Shower is waiting for water to start flowing;
-  // RUNNING:  The Shower switch in ON, AND at least one of the Valves has its InUse Characteristic set to TRUE.  This indicates water is flowing.
+  // OFF:      The Shower switch is OFF, AND the InUse() Characteristic for EVERY Valve is set to FALSE (no water flowing anywhere);
+  // STOPPING: The Shower switch is OFF, BUT at least one Valve still has its InUse() Characteristic set to TRUE.  Presumably this means the Valve is in the process of turning off;
+  // STARTING: The Shower switch is ON, BUT the InUse() Characteristic for EVERY Valve is set to FALSE.  This indicates the Shower is waiting for water to start flowing;
+  // RUNNING:  The Shower switch in ON, AND at least one of the Valves has its InUse() Characteristic set to TRUE.  This indicates water is flowing.
 
   // Note that the Shower Service only monitors the InUse Characteristics of its Linked Valves. It does not monitor the Active Characteristics of the Linked Valves.  Also, turning
   // on and off the Shower Switch should NOT change the Active Characteristic of any Valve.  Below is the code that implements all of this HAP-required logic:
-  
-struct Shower : Service::Faucet {                 // this is our Shower structure, which we define as a child class of the HomeSpan Faucet structure
 
-  SpanCharacteristic *active=new Characteristic::Active();      // our implementation only requires the Active Characteristic
+struct DEV_Valve : Service::Valve {
 
-  Shower(int nHeads){                   // this is the constructor for Shower.  It takes a single argument that specifies the number of spray heads (WaterValves)
-    for(int i=0;i<nHeads;i++)           // for each spray head needed ---
-      addLink(new WaterValve(this));    // --- instantiate a new WaterValve AND link it to the Shower.  Also, pass the Shower object's pointer to WaterValve constructor.  We'll see why below.
+  Characteristic::Active active{};
+  Characteristic::InUse inUse{};
+  Characteristic::ConfiguredName *name;
+
+  DEV_Valve(const char *valveName){
+    new Characteristic::ValveType(Characteristic::ValveType::SHOWER_HEAD);    // specify the Valve Type as a Shower Head
+    name = new Characteristic::ConfiguredName(valveName);
   }
-  
-  struct WaterValve : Service::Valve {                            // here we define our WaterValve structure as a child class of the HomeSpan Valve Service
-    SpanCharacteristic *active=new Characteristic::Active(1);;    // the Active Characteristic is used to specify whether the Valve is Active (open) or Inactive (closed)
-    SpanCharacteristic *inUse=new Characteristic::InUse();        // the InUse Characteristic is used to specify whether water is actually flowing through value
-    Shower *shower;                                               // storage for the pointer to the "controlling" Shower Service
-    
-    WaterValve(Shower *s){                                                      // this is constructor for WaterValve.  It takes a single argument that points to the "controlling" Shower Service
-      shower=s;                                                                 // store the pointer to the Shower Service
-      new Characteristic::ValveType(Characteristic::ValveType::SHOWER_HEAD);    // specify the Valve Type as a Shower Head (note use of constant "Characteristic::ValveType::SHOWER_HEAD")
-    }
-    
-    boolean update() override {                                   // HomeSpan calls this whenever the Home App requests a change in a Valve's Active Characteristic
-      if(shower->active->getVal())                                // here's where we use the pointer to Shower: ONLY if the Shower object itself is active---
-        inUse->setVal(active->getNewVal());                       // --- do we update the InUse Characteristic to reflect a change in the status of flowing water.
-      return(true);                                               // Note that the Valve itself will still change from Active to Inactive (or vice versa) regardless of the status of the Shower
-    }
-    
-    void loop() override {                                                    // Here we check if the Shower is turned on or off, and determine if that means we need to update the Valve
-      if(shower->active->getVal() && active->getVal() && !inUse->getVal())    // If the Shower is Active, and the Valve is Active but NOT showing InUse...
-        inUse->setVal(1);                                                     // ...show Valve as InUse
-      else if(!shower->active->getVal() && inUse->getVal())                   // Otherwise, if the Shower is NOT Active but Valve IS showing InUse...
-        inUse->setVal(0);                                                     // ...show Valve as NOT InUse
-    }
+};
+//////////////////////////////////////
 
-  }; // WaterValve
+struct DEV_Faucet : Service::Faucet {
+
+  Characteristic::Active active{};
+
+  DEV_Faucet(const char *faucetName){
+    new Characteristic::ConfiguredName(faucetName);
+  }
+
+  void loop() override {
+    for(auto valve : getLinks<DEV_Valve *>()) {
+      if(active.timeVal()>2000 && valve->active.timeVal()>2000){
+
+        if(active.getVal() && valve->active.getVal() && !valve->inUse.getVal()){
+            valve->inUse.setVal(true);
+            LOG0("Valve: %s = Water Flowing\n",valve->name->getString());
+          }
+
+        if((!active.getVal() || !valve->active.getVal()) && valve->inUse.getVal()){
+          valve->inUse.setVal(false);
+          LOG0("Valve: %s = Water Stopped\n",valve->name->getString());
+        }
+      }
+    }
+  }
 };
 
 //////////////////////////////////////
@@ -145,11 +149,21 @@ void setup() {
   
   homeSpan.begin(Category::ShowerSystems,"HomeSpan Shower");
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify();                    
-    
-    new Shower(4);                                          // Create a Spa Shower with 4 spray heads
+  SPAN_ACCESSORY("Shower Test");
+
+  SPAN_ACCESSORY("Shower 1");                       // A Shower Accessory that uses Linked Services
+    (new DEV_Faucet("Linked Shower"))
+    ->addLink(new DEV_Valve("Overhead"))
+    ->addLink(new DEV_Valve("Jet 1"))
+    ->addLink(new DEV_Valve("Jet 2"))
+    ->addLink(new DEV_Valve(("Sprayer")));
+
+  SPAN_ACCESSORY("Shower 2");                       // A Shower Accessory that does not use Linked Services
+    new DEV_Faucet("Unlinked Shower");
+    new DEV_Valve("Overhead");
+    new DEV_Valve("Jet 1");
+    new DEV_Valve("Jet 2");
+    new DEV_Valve("Sprayer");
 
 } // end of setup()
 
@@ -162,3 +176,4 @@ void loop(){
 } // end of loop()
 
 //////////////////////////////////////
+
