@@ -41,7 +41,7 @@ struct DEV_LED : Service::LightBulb {
 //   is always present.  The second timestamp is an absolute clock time, in standard Unix form, such as "Mon Aug 10 13:52:48 2020".  This timestamp will only be present
 //   if the clock time of the device was set, else it will be shown as "Unknown".  Note that in the example above, the first Web Log message ("Configuring...") will
 //   have a clock timestamp of "Unknown" even though we enabled Web Logging with a Time Server.  This is because the Time Server cannot be configured until WiFi has
-//   been established, and the first Web Log message above is created during initial configuratin of the device, BEFORE a WiFi connection is made.  This is perfectly fine to do.
+//   been established, and the first Web Log message above is created during initial configuration of the device, BEFORE a WiFi connection is made.  This is perfectly fine to do.
 //
 // * Every Web Log message also includes the IP Address of the Client that made the request, unless the Web Log message was generated independently of any Client request,
 //   such as in the first message above.  In these cases the IP Address will be displayed as 0.0.0.0.

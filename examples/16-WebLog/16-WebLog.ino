@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 19: Web Logging with time-keeping              //
+// Example 16: Web Logging with time-keeping              //
 //                                                        //
 ////////////////////////////////////////////////////////////
 
@@ -40,12 +40,12 @@
 
 void setup() {
 
-// This is a duplicate of Example 5 (Two Working LEDs) with the addition of HomeSpan Web Logging
+// Example 16 implements two simple on/off LEDs with the addition of HomeSpan Web Logging
 
   Serial.begin(115200);
 
 // Below we enable Web Logging.  The first parameter sets the maximum number of log messages to save.  As the
-// log fills with messages, older ones are replaced by newer ones.  The second parameter specifies a Timer Server
+// log fills with messages, older ones are replaced by newer ones.  The second parameter specifies a Time Server
 // that HomeSpan calls to set the device clock.  Setting the clock is optional, and you can leave this
 // argument blank (or set to NULL) if you don't care about setting the absolute time of the device.  The third
 // argument defines the Time Zone used for setting the device clock.  The fourth argument specifies the URL page
@@ -54,28 +54,20 @@ void setup() {
 
   homeSpan.enableWebLog(10,"pool.ntp.org","UTC","myLog");           // creates a web log on the URL /HomeSpan-[DEVICE-ID].local:[TCP-PORT]/myLog
 
-// The full URL of the Web Log will be shown in the Serial Monitor at boot time for reference.
-// The Web Log output displays a variety of device parameters, plus any log messages you choose
-// to provide with the WEBLOG() macro (see DEV_LED.h)
-
-// Note the rest of the sketch below is identical to Example 5.  All of the Web Logging occurs in DEV_LED.h  
+// Type 's' into the Serial Monitor to see the full URL of the Web Log that you can copy into your browser.
+// The Web Log output displays a variety of device parameters, plus any log messages you choose to provide
+// with the WEBLOG() macro (see DEV_LED.h)
   
-  homeSpan.begin(Category::Lighting,"HomeSpan LEDs");           // Note we can set Category to Lighting even if device is configured as a Bridge
-  
-  new SpanAccessory(); 
-    new Service::AccessoryInformation(); 
-      new Characteristic::Identify();               
+  homeSpan.setLogLevel(1);
 
-  new SpanAccessory(); 
-    new Service::AccessoryInformation(); 
-      new Characteristic::Identify();               
-      new Characteristic::Name("LED #1"); 
+  homeSpan.begin(Category::Lighting,"HomeSpan LEDs");
+ 
+  SPAN_ACCESSORY("Simple LEDs");
+
+  SPAN_ACCESSORY("LED #1");
     new DEV_LED(16);
 
-  new SpanAccessory();   
-    new Service::AccessoryInformation();    
-      new Characteristic::Identify();                       
-      new Characteristic::Name("LED #2");      
+  SPAN_ACCESSORY("LED #2");
     new DEV_LED(17);
 
 } // end of setup()
