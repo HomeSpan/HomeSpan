@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2021-2024 Gregg E. Berman
+ *  Copyright (c) 2021-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //    HomeSpan: A HomeKit implementation for the ESP32    //
 //    ------------------------------------------------    //
 //                                                        //
-// Example 18: Saving Characteristic Status in NVS        //
+// Example 15: Saving Characteristic Status in NVS        //
 //             * saving the state of two dimmable LEDs    //
 //                                                        //
 //                                                        //
@@ -52,10 +52,11 @@ void setup() {
   // in which case HomeSpan will apply a default value.
 
   // These methods work fine, with the exception that if the HomeSpan device loses power, it will boot up according to the parameters above rather
-  // than remembering the state of each Characteristic after you've made any changes via the Home App or with any PushButtons.
+  // than remembering the state of each Characteristic after you've made any changes via the Home App or by any other means within your sketch.
 
-  // In this Example 18 we will see how to instruct HomeSpan to automatically save the values of one or more Characteristics in non-volatile storage (NVS)
-  // so that they can be restored to their latest state if the power is cycled.  To do so, we call the constructor for a Characteristic with TWO arguments as such:
+  // In this Example 15 we will see how to instruct HomeSpan to automatically save the values of one or more Characteristics in the device's
+  // non-volatile storage (NVS) so that they can be restored to their latest state if the power is cycled.  To do so, we call the constructor
+  // for a Characteristic using TWO arguments as such:
   //
   //    new Characteristic::Brightness(25, true);
   //
@@ -72,23 +73,15 @@ void setup() {
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
+  homeSpan.begin(Category::Lighting,"HomeSpan LEDs");
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify();
+  SPAN_ACCESSORY("LED Bridge");
 
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("LED 1");   
-    new DEV_DimmableLED(17,19);                                         // The first argument specifies the LED pin; the second argument specifies the PushButton pin
+  SPAN_ACCESSORY("LED 1");
+    new DEV_DimmableLED(17,19);                  // The first argument specifies the LED pin; the second argument specifies the PushButton pin
  
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("LED 2");  
-    new DEV_DimmableLED(16,18);                                         // The first argument specifies the LED pin; the second argument specifies the PushButton pin
+  SPAN_ACCESSORY("LED 2");
+    new DEV_DimmableLED(16,18);                  // The first argument specifies the LED pin; the second argument specifies the PushButton pin
 
 } // end of setup()
 
@@ -109,8 +102,8 @@ void loop(){
 // values were already stored in the NVS.  If the new UUID/AID/IID combination is unused, the previously-stored value will not be restored upon the very next
 // start-up and instead the value specified in the first argument of the constructor will be used and stored in the NVS as the initial value.
 //
-// If the new UUID/AID/IID happens to match a combination that was previously used, the value of the Characteristic will restored to whatever is found under that key
-// in the NVS.
+// However, if the new UUID/AID/IID happens to match a combination that was previously used for a different Characteristic, the value of the updated Characteristic
+// will restored to whatever is found under that key in the NVS, which will likely be incorrect. So...
 //
 // *** To clear all values stored in the NVS, type 'V' in the HomeSpan CLI.  This ensures that there are no stray key/value pairs in the NVS from prior iterations of your
 // configuration.
