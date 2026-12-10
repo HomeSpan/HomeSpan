@@ -17,7 +17,7 @@ struct DEV_LED : Service::LightBulb {
     
   } // end constructor
 
-  boolean update(){            
+  boolean update() override {            
 
     digitalWrite(ledPin,power->getNewVal());    
     WEBLOG("LED on Pin %d: %s",ledPin,power->getNewVal()?"ON":"OFF");   // NEW!  This creates a Web Log message whenever an LED is turned ON or OFF
