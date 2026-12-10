@@ -27,7 +27,7 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
     
   } // end constructor
 
-  boolean update(){                              // update() method
+  boolean update() override {                              // update() method
 
     LOG1("Updating Dimmable LED on pin=%d  Current Power=%s  Current Brightness=%d%%  |",LED->getPin(),power->getVal()?"ON":"OFF",level->getVal());
   
@@ -39,7 +39,7 @@ struct DEV_DimmableLED : Service::LightBulb {       // Dimmable LED
 
     LOG1("\n");
     
-    LED->set(power->getNewVal()*level->getNewVal());         // update the physical LED to reflect the new values    
+    LED->set(power->getNewVal()*level->getNewVal());       // update the physical LED to reflect the new values    
    
     return(true);                               // return true
   
