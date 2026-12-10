@@ -94,14 +94,13 @@ Example 15 demonstrates, through the implementation of two Dimmable LEDs, how th
 
 * instructing HomeSpan to store the value of a Characteristic in NVS by setting the second parameter of the constructor to `true`
 
-
-
-
-### [Example 19 - WebLog](../examples/19-WebLog)
-Example 19 illustrates, through the implementation of two On/Off LEDs, how to add a Web Log to your HomeSpan sketch, how to syncronize the internal clock of your device using an NTP time server, and how to create your own Web Log messages.  New HomeSpan API topics covered in this example include:
+### [Example 16 - WebLog](../examples/16-WebLog)
+Example 16 illustrates, through the implementation of two On/Off LEDs, how to add a Web Log to your HomeSpan sketch, how to syncronize the internal clock of your device using an NTP time server, and how to create your own Web Log messages.  New HomeSpan API topics covered in this example include:
 
 * enabling the HomeSpan Web Log and specifying an optional NTP time server with the `homeSpan.enableWebLog()` method
 * using the `WEBLOG()` macro to create Web Log messages
+
+
 
 ### [Example 20 - AdvancedTechniques](../examples/20-AdvancedTechniques)
 Example 20 illustrates a number of advanced techniques through the implementation of a "dynamic" bridge that allows Light Accessories to be *interactively* added and deleted at any time without the need to reboot the device.  New HomeSpan API topics covered in this example include:
