@@ -81,14 +81,17 @@ This example introduces HomeSpan functionality that lets you easily connect real
 ### [Example 13 - ProgrammableSwitches](../examples/13-ProgrammableSwitches)
 Example 13 does not introduce any new HomeSpan functionality, but instead showcases a unique feature of HomeKit that you can readily access with HomeSpan.  In all prior examples we used the ESP32 to control a local appliance - something connected directly to the ESP32 device.  We've then seen how you can control the device via HomeKit's iOS or MacOS Home App, or by the addition of local pushbuttons connected directly to the ESP32 device. In this example we do the opposite, and use pushbuttons connected to the ESP32 to control OTHER HomeKit devices of any type.  To do so, we use HomeKit's Stateless Programmable Switch Service.
 
-
-
-
-
-### [Example 17 - LinkedServices](../examples/17-LinkedServices)
-Example 17 introduces the HAP concept of Linked Services and demonstrates how they are used through the implementation of a multi-head Shower.  This example also illustrates some different coding styles that showcase the power and flexibility of HomeSpan's C++ *structure-based* design paradigm.  New HomeSpan API topics covered in this example include:
+### [Example 14 - LinkedServices](../examples/14-LinkedServices)
+Example 14 introduces the HAP concept of Linked Services and demonstrates how they are used through the implementation of a multi-head Shower.  New HomeSpan API topics covered in this example include:
 
 * creating Linked Services using the `addLink()` method
+* retrieving a vector of Linked Service using the `getLinks()` method
+
+This is a fairly complex example that purposely uses a variety of coding styles to illustrate the different ways C++ allows you to declare and create objects in HomeSpan.
+
+
+
+
 
 ### [Example 18 - SavingStatus](../examples/18-SavingStatus)
 Example 18 demonstrates, through the implementation of two Dimmable LEDs, how the values of Characteristics can be automatically saved in the device's non-volatile storage (NVS) for restoration upon start-up if the device is loses power.   New HomeSpan API topics covered in this example include:
