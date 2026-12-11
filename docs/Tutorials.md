@@ -100,15 +100,15 @@ Example 16 illustrates, through the implementation of two On/Off LEDs, how to ad
 * enabling the HomeSpan Web Log and specifying an optional NTP time server with the `homeSpan.enableWebLog()` method
 * using the `WEBLOG()` macro to create Web Log messages
 
-
-
-### [Example 20 - AdvancedTechniques](../examples/20-AdvancedTechniques)
-Example 20 illustrates a number of advanced techniques through the implementation of a "dynamic" bridge that allows Light Accessories to be *interactively* added and deleted at any time without the need to reboot the device.  New HomeSpan API topics covered in this example include:
+### [Example 17 - AdvancedTechniques](../examples/17-AdvancedTechniques)
+Example 17 illustrates a number of advanced techniques through the implementation of a "dynamic" bridge that allows Light Accessories to be *interactively* added and deleted at any time without the need to reboot the device.  New HomeSpan API topics covered in this example include:
 
 * creating custom CLI commands using `SpanUserCommand()`
 * dynamically deleting Accessories with `homeSpan.deleteAccessory()`
 * refreshing the Accessory database (which automatically updates the Home App) using `homeSpan.updateDatabase()`
 * using `homeSpan.autoPoll()` to implement HomeSpan Polling in the background (and on the second core, if available)
+
+
 
 ### [Example 21 - AccessoryIdentifier](../examples/21-AccessoryIdentifier)
 Example 21 shows how the Identifier Characteristic that is always present in each Accessory's required AccessoryInformation Service can be used to create a custom "identification routine" that can be triggered from within the Home App when pairing a device.  This example does not use any new HomeSpan methods.
