@@ -79,8 +79,8 @@ void setup() {
   homeSpan.begin(Category::Lighting,"HomeSpan Lights");
 
   // We begin by creating the Bridge Accessory.  Note we cannot use the SPAN_ACCESSORY() macro when
-  // creating Accessories since we need to use the form of SpanAccessory() that allowed us to explicitly
-  // the AID of each one.  This ensure that if delete, say the third Accessory, the AIDs of the other
+  // creating Accessories since we need to use the form of SpanAccessory() that allows us to explicitly
+  // set the AID of each one.  This ensures that if we delete an Accessory, the AIDs of the other
   // Accessories will not change.
 
   new SpanAccessory(1);                                   // here we specified the AID=1 for clarity (it would default to 1 anyway if left blank)
