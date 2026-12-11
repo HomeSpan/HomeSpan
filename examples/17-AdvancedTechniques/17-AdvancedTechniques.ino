@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2022-2024 Gregg E. Berman
+ *  Copyright (c) 2022-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //       HomeSpan: A HomeKit implementation for the ESP32       //
 //       ------------------------------------------------       //
 //                                                              //
-// Example 20: Demonstrates various advance HomeSpan functions  //
+// Example 17: Demonstrates various advance HomeSpan functions  //
 //             by implementing a Bridge in which one or more    //
 //             Lightbulb Accessories can be added and deleted   //  
 //             *dynamically* without needing to restart the     //
@@ -40,7 +40,7 @@
 
 #include "HomeSpan.h"
 
-  // In Example 20 we will implement a bridge device supporting up to 10 Lightbulb Accessories.  However, rather than pre-specifying the number of Lights, we
+  // In Example 17 we will implement a bridge device supporting up to 10 Lightbulb Accessories.  However, rather than pre-specifying the number of Lights, we
   // will allow Light Accessories to be added and deleted dynamically by the user via the CLI.  Changes are reflected in the Home App without the need to restart
   // the device!  Note this example uses a variety of advanced HomeSpan functions, as well as some detailed features of both the ESP32-IDF and C++ that have not been used
   // in any of the previous examples.
@@ -78,12 +78,15 @@ void setup() {
 
   homeSpan.begin(Category::Lighting,"HomeSpan Lights");
 
-  // We begin by creating the Bridge Accessory
+  // We begin by creating the Bridge Accessory.  Note we cannot use the SPAN_ACCESSORY() macro when
+  // creating Accessories since we need to use the form of SpanAccessory() that allowed us to explicitly
+  // the AID of each one.  This ensure that if delete, say the third Accessory, the AIDs of the other
+  // Accessories will not change.
 
   new SpanAccessory(1);                                   // here we specified the AID=1 for clarity (it would default to 1 anyway if left blank)
     new Service::AccessoryInformation();
       new Characteristic::Identify();
-      new Characteristic::Model("HomeSpan Dynamic Bridge");     // defining the Model is optional
+      new Characteristic::Name("Dynamic Bridge");
 
   // Now we create Light Accessories based on what is recorded in the lights array
   // We'll use C++ iterators to loop over all elements until we reach the end of the array, or find an element with a value of zero
@@ -109,6 +112,11 @@ void setup() {
 // Usually the Arduino loop() function would be defined somewhere here.  But since we used autoPoll in the setup() function,
 // we don't have to define the loop() function at all in this sketch!  Why don't we get an error?  Because HomeSpan includes
 // a default loop() function, which prevents the compiler from complaining about loop() being undefined.
+
+// IMPORTANT:  This sketch starts off without any LED Accessories - just the Bridge Accessory.  HomeKit does not like a
+// a Bridge Device that has no operating Accessories, so when when you first pair the device you will see a "Bridge" Tile
+// that says something like "Not Supported".  This is fine.  Once you start adding lights with the '@a' command and then
+// updated the database with the '@u' command, the errant Bridge Tile will be replaced by Lightbulb Accessory Tiles.
 
 ///////////////////////////
 
