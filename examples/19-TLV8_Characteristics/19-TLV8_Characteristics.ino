@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2024 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -30,7 +30,7 @@
 //      HomeSpan: A HomeKit implementation for the ESP32      //
 //      ------------------------------------------------      //
 //                                                            //
-// Example 22: Demonstrates the use of the TLV8 Library       //
+// Example 19: Demonstrates the use of the TLV8 Library       //
 //             by implementing DisplayOrder, an optional      //
 //             TLV8 Characteristic used with the TV Service   //
 //             to set the order in which TV Inputs are        //
@@ -112,7 +112,7 @@ struct HomeSpanTV : Service::Television {
     // That's it - you've created your first TLV8 Characteristic!      
   }
 
-  // Below we define the usual update() loop.  There is nothing "TLV-specific" about this part of the code
+  // Below we define the usual update() method.  There is nothing "TLV-specific" about this part of the code
   
   boolean update() override {
 
@@ -138,15 +138,15 @@ void setup() {
  
   homeSpan.begin(Category::Television,"HomeSpan Television");
 
-  SPAN_ACCESSORY();      
+  SPAN_ACCESSORY("HomeSpan TV");                   // The Television Accessory
 
-  (new HomeSpanTV())                             // Define a Television Service and link in the InputSources!
-    ->addLink(new TVInput(10,"Xfinity"))
-    ->addLink(new TVInput(20,"BlueRay Disc"))
-    ->addLink(new TVInput(30,"Amazon Prime"))
-    ->addLink(new TVInput(40,"Netflix"))
-    ->addLink(new TVInput(50,"Hulu"))
-    ;
+    (new HomeSpanTV())                             // Define a Television Service and link in the InputSources!
+      ->addLink(new TVInput(10,"Xfinity"))
+      ->addLink(new TVInput(20,"BlueRay Disc"))
+      ->addLink(new TVInput(30,"Amazon Prime"))
+      ->addLink(new TVInput(40,"Netflix"))
+      ->addLink(new TVInput(50,"Hulu"))
+      ;
       
 }
 
