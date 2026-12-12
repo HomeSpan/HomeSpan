@@ -4,6 +4,10 @@ The HomeSpan library includes many tutorial sketches of increasing complexity th
 
 Each example is designed to be operated after pairing your ESP32 to HomeKit so you can control HomeSpan from the Home App on your iPhone, iPad, or Mac.  If after exploring one example you want to try another example on the same device, you should first use the Home App to unpair the device *and then type 'H' into the Serial Monitor*, which causes HomeSpan to erase any remaining pairing data as well as its HomeKit Device ID.  HomeSpan will then reboot the device and automatically generate a *new* random HomeKit Device ID.  Generating a new Device ID with the 'H' command when making significant changes to sketches ensures the Home App will treat your device as new, and not rely on information it cached from the configuration associated with the previous Device ID.  See the [HomeSpan Command-Line Interface (CLI)](CLI.md) page for details on the 'H' and similar commands.
 
+HomeSpan produces a significant amount of diagnostic log messages you may find useful.  Starting with Example 7, the sketches themselves will also produce example-specific log messages.  Typing 'L0', 'L1', or 'L2', into the Serial Monitor changes the Log Level of messages produced.  Upon start-up HomeSpan will default to 'L0' unless the sketch explicitly sets the Log Level to another value, as shown in some of the examples.  Even if the Log Level is set explicitly in the sketch, it can still be changed from the Serial Monitor at any time by typing 'L0', 'L1', or 'L2'.
+
+All of the functions and methods presented in the examples are fully documented in the [HomeSpan Reference API](Reference.md).  When available, links to additional in-depth documentation explaining the features presented in each example are noted.
+
 >[!NOTE]
 > These Tutorials have been updated to reflect the behavior of the Home App as of iOS 27.2.  Apple constantly makes both small and very large changes to how the Home App and HomeKit works, with little notice and often no documentation.  Please feel free to open a new Issue if you find an example that is not functioning according to the description in the tutorial.
 
@@ -111,10 +115,7 @@ Example 17 illustrates a number of advanced techniques through the implementatio
 ### [Example 18 - AccessoryIdentifiers](../examples/18-AccessoryIdentifiers)
 Example 18 shows how the Identifier Characteristic that is always present in each Accessory's required AccessoryInformation Service can be used to create a custom "identification routine" that can be triggered from within the Home App when pairing a device.  This example does not use any new HomeSpan methods.
 
-
-
-
-### [Example 22 - TLV8 Characteristics](../examples/22-TLV8_Characteristics)
+### [Example 19 - TLV8 Characteristics](../examples/19-TLV8_Characteristics)
 Example 22 demonstrates how to create and utilize TLV8-based Characteristics through the implementation of the DisplayOrder Characteristic used to set the order in which input sources for a Television Service are presented in the Home App.  New HomeSpan API topics covered in this example include:
 
 * creating TLV8 objects using HomeSpan's TLV8 class
