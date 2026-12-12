@@ -39,7 +39,7 @@ RFControl::RFControl(uint8_t pin, boolean refClock){
   tx_chan_config.clk_src = RMT_CLK_SRC_DEFAULT;                       // use default as a placeholder - will be reset to required clock before each transmission
   tx_chan_config.gpio_num = (gpio_num_t)pin;                          // GPIO number
   tx_chan_config.mem_block_symbols = SOC_RMT_MEM_WORDS_PER_CHANNEL;   // set number of symbols to match those in a single channel block
-  tx_chan_config.resolution_hz = 1 * 1000 * 1000;                     // use 1MHz as a placeholder - will be reset to required clock before each transmission
+  tx_chan_config.resolution_hz = 1 * 1000 * 1000;                     // use 1MHz as a placeholder - clock and any prescale will be overrideen before each transmission
   tx_chan_config.intr_priority = 3;                                   // medium interrupt priority
   tx_chan_config.trans_queue_depth = 4;                               // set the number of transactions that can pend in the background
 
@@ -85,7 +85,7 @@ void RFControl::start(uint32_t *data, size_t nData, uint8_t nCycles, uint8_t tic
 #endif
   else
     rmt_ll_set_group_clock_src(&RMT, channel, RMT_CLK_SRC_DEFAULT, 1, 0, 0);         // use DEFAULT CLOCK, which is always 80 MHz, without any scaling
-
+  
   for(int i=0;i<nCycles;i++){
     rmt_transmit(tx_chan, encoder, data, nData*4, &tx_config);
     rmt_tx_wait_all_done(tx_chan,-1);
