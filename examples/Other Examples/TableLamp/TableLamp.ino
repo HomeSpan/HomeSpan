@@ -30,11 +30,11 @@
 struct TableLamp : Service::LightBulb {
 
   int lampPin;                               // store the pin number connected to a hypothetical relay that turns the Table Lamp on/off
-  SpanCharacteristic *lampPower;             // store a reference to the On Characteristic
+  SpanCharacteristic *lampPower;             // store a reference to a generic SpanCharacteristic that will be instantiated as the On() Characteristic in the constructor()
   
   TableLamp(int lampPin) : Service::LightBulb() {       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
 
-    lampPower=new Characteristic::On();      // instantiate the On Characteristic and save it as lampPower
+    lampPower=new Characteristic::On();      // instantiate the On() Characteristic and save it as lampPower
     this->lampPin=lampPin;                   // save the pin number for the hypothetical relay
     pinMode(lampPin,OUTPUT);                 // configure the pin as an output using the standard Arduino pinMode function                       
     
@@ -61,10 +61,10 @@ void setup() {
   new SpanAccessory();        // Table Lamp Accessory
   
     new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation() Service  
-      new Characteristic::Identify();               // HAP requires the AccessoryInformation() Service to include the Identify Characteristic
-      new Characteristic::Name("My Lamp");          // Optional Characteristic to provide a name for the Accessory Tile in Home App
+      new Characteristic::Identify();                 // HAP requires the AccessoryInformation() Service to include the Identify Characteristic
+      new Characteristic::Name("My Lamp");            // Optional Characteristic to provide a name for the Accessory Tile in Home App
         
-    new TableLamp(13);                              // instantiate the TableLamp Service (defined above) with lampPin set to 17
+    new TableLamp(17);                              // instantiate the TableLamp Service (defined above) with lampPin set to 17
   
 } // end of setup()
 
