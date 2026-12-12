@@ -80,7 +80,7 @@ SpanAccessory can be instantiated without any parameters, and you do not need to
 
 Once a HAP Accessory is created, you can then start adding HAP Services and HAP Characteristics by instantiating HomeSpan Service and Characteristic objects.  Every HAP Service supported by HomeSpan is defined in the `Service` namespace.  Every HAP Characteristic supported by HomeSpan is defined in the `Characteristic` namespace.  See [HomeSpan Services and Characteristics](ServiceList.md) for a complete list.  
 
-For example, to add a HAP Carbon Dioxide Sensor Service to an Accessory, simply instantiate the corresponding HomeSpan Service object as follows:
+For example, to add a HAP Carbon Dioxide Sensor Service to an Accessory, simply instantiate the corresponding HomeSpan CarbonDioxideSensor() Service object as follows:
 
 ```C++
 new Service::CarbonDioxideSensor();
@@ -88,13 +88,13 @@ new Service::CarbonDioxideSensor();
 
 HomeSpan Service objects take no parameters, and you do not need to save the object in a variable.  HomeSpan will automatically register this Service and attach it to the last Accessory you defined.
 
-HAP Characteristics are added to a Service in a similar fashion.  For example, to add a HAP Carbon Dioxide Detected Characteristic, simply instantiate the corresponding HomeSpan Chararacteristic object as follows:
+HAP Characteristics are added to a Service in a similar fashion.  For example, to add a HAP Carbon Dioxide Detected Characteristic, simply instantiate the corresponding HomeSpan CarbonDioxideDetected() Characteristic object as follows:
 
 ```C++
 new Characteristic::CarbonDioxideDetected();
 ```
 
-HomeSpan will automatically register this Characteristic and attach it to the last Service you defined.  However, unlike Accessory and Service Objects, Characteristics do take a single optional argument (not shown above) that initializes the value of the Characteristic at start-up.  If you don't specify an argument, HomeSpan will use a sensible default.
+HomeSpan will automatically register this Characteristic and attach it to the last Service you defined.  However, unlike Accessory and Service Objects, Characteristics do take optional arguments (not shown above) that initialize and/or restore the value of the Characteristic at start-up.  If you don't specify an argument, HomeSpan will use a sensible default.
 
 A complete HAP Accessory Attribute Database is thus defined by simply instantiating one or more SpanAccessory objects, each with one or more Service objects, and that in turn each contain one of more Characteristic objects.  For example, a HomeSpan device supporting a variable-speed, reversible ceiling fan with a non-dimmable ceiling light, and a table lamp with a dimmable lightbulb, could be implemented as follows:
 
@@ -133,7 +133,7 @@ As you can see, you do not need to name any objects, or specify any HAP paramete
 
 > :heavy_check_mark: HomeSpan has extensive error checking.  At start-up, HomeSpan will validate the configuration of the HAP Accessory Attribute Database you instantiated to ensure that every Accessory has all the required Services, and that each Service has all its required Characteristics.  If HomeSpan finds an Accessory is missing a required Service, a Service is missing a required Characteristic, or a Characteristic that is neither required nor optional has been added to a Service that does not support that Characteristic, HomeSpan will report these errors and halt the program.
 
-In fact, if you tried to run the above sketch you would find it failed to validate.  That's because each Accessory is missing a required Service and Characteristic - the HAP Accessory Information Service and the Identify Characteristic.  See the [Tutorials](Tutorials.md) for a variety of complete and valid examples that include all required HAP elements, such as this sketch for a simple table lamp:
+In fact, if you tried to run the above sketch you would find it failed to validate.  That's because each Accessory is missing a required Service and Characteristic - the HAP AccessoryInformation() Service and the Identify() Characteristic.  Here is a simple, though complete example showing all the Services and Characteristics needed to implement a Table Lamp Accessory containing a single lightbulb:
 
 ```C++
 /* HomeSpan Table Lamp Example */
@@ -146,12 +146,13 @@ void setup() {
   
   homeSpan.begin();           // initialize HomeSpan
 
-  new SpanAccessory();           // Table Lamp Accessory
-  
-    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation Service  
-      new Characteristic::Identify();               // HAP requires the Accessory Information Service to include the Identify Characteristic
+  new SpanAccessory();        // Table Lamp Accessory
+ 
+    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation() Service  
+      new Characteristic::Identify();                 // HAP requires the AccessoryInformation() Service to include the Identify Characteristic
+      new Characteristic::Name("My Lamp");            // Optional Characteristic to provide a name for the Accessory Tile in Home App
         
-    new Service::LightBulb();                       // Create the Light Bulb Service
+    new Service::LightBulb();                       // Create the LightBulb() Service
       new Characteristic::On();                       // Characteristic that stores that state of the light bulb: ON or OFF
   
 } // end of setup()
@@ -165,9 +166,9 @@ void loop(){
 
 ## Connecting HomeSpan to Real World Appliances
 
-The above Table Lamp example is a fully functioning HomeSpan sketch.  If you upload it to your ESP32 device and pair the device to HomeKit, your will find a new tile appears in your Home App labeled "My Table Lamp."  The tile is operational.  Press once and it shows the light turning on.  Press a second time and it shows the light turning off.  Of course nothing happens in the real world - HomeSpan has not yet been programmed to turn on an actual lamp.
+The above Table Lamp example is a fully functioning HomeSpan sketch.  If you upload it to your ESP32 device and pair the device to HomeKit, you will find a new tile appears in your Home App labeled "My Lamp."  The tile is operational.  Press once and it shows the light turning on.  Press a second time and it shows the light turning off.  Of course nothing happens in the real world - HomeSpan has not yet been programmed to turn on an actual lamp.
 
-When you press a tile in the Home App, HomeKit sends a request to HomeSpan to *update* one or more Characteristics.  In the example above, pressing the tile causes HomeKit to specifically request that the On Characteristic of the LightBulb Service be updated to either true (on) or false (off).  When HomeSpan receives a request to update one or more Characteristics, rather than sequentially call code to separately update each Characteristic, HomeSpan instead groups the requests according to their Service, and calls the `update()` method for that Service.  This is because many Services support multiple Characteristic that are physcially related.  For example, turning on a light and setting its brightness to 50% requires the updating of two Characteristic (On and Brightness).  In systems where these are handled sequentially, the user is required to write complicated code to save intermediate states and determine what to do when it receives a request to turn on a light if does not yet know whether or not a request to set the brightness will shortly follow.
+When you press a tile in the Home App, HomeKit sends a request to HomeSpan to *update* one or more Characteristics.  In the example above, pressing the tile causes HomeKit to specifically request that the On() Characteristic of the LightBulb() Service be updated to either true (on) or false (off).  When HomeSpan receives a request to update one or more Characteristics, rather than sequentially call code to separately update each Characteristic, HomeSpan instead groups the requests according to their Service, and calls the `update()` method for that Service.  This is because many Services support multiple Characteristic that are physcially related.  For example, turning on a light and setting its brightness to 50% requires the updating of two Characteristic (On and Brightness).  In systems where these are handled sequentially, the user is required to write complicated code to save intermediate states and determine what to do when it receives a request to turn on a light if does not yet know whether or not a request to set the brightness will shortly follow.
 
 The *Service-Centric* approach used by HomeSpan makes it much easier to implement the code to handle updates.  Instead of writing code to respond to updates of individual Characteristics, you write code to respond to an update of an entire Service, with methods that inform you of which Characteristics were requested to be updated, and their new corresponding values.
 
@@ -177,17 +178,17 @@ Every HomeSpan Service implements a virtual `update()` method that by default do
 struct TableLamp : Service::LightBulb {};
 ```
 
-Within this new structure we can create our own constructor, potentially with one or more arguments.  The constructor can store some device-specific parameters, such as the number of the ESP32 pin that will be used to drive the relay that turns on and off the table lamp.  The constructor should also define all the Characteristics required by the Service.  You will also want to save at least some Characteristic objects as named variables so they can be referenced later in the `update()` method.  The base class for all HomeSpan Characteristics is `SpanCharacteristic`, so creating a variable to store a HomeSpan Characteristic requires you to define it as ``SpanCharacteristic *``.  Putting it all together, we have, so far:
+Within this new structure we can create our own constructor, potentially with one or more arguments.  The constructor can store some device-specific parameters, such as the number of the ESP32 pin that will be used to drive the relay that turns on and off the table lamp.  The constructor should also define all the Characteristics required by the Service.  You will also want to save at least some Characteristic objects as named variables so they can be referenced later in the `update()` method.  The base class for all HomeSpan Characteristics is `SpanCharacteristic`, so one way of creating a variable to store a HomeSpan Characteristic is to define it as ``SpanCharacteristic *`` and than instantiate it in the constructor using `new` with a specific Characteristic.  Putting it all together, we have, so far:
 
 ```C++
-struct TableLamp : Service::LightBulb{
+struct TableLamp : Service::LightBulb {
 
   int lampPin;                               // store the pin number connected to a hypothetical relay that turns the Table Lamp on/off
-  SpanCharacteristic *lampPower;             // store a reference to the On Characteristic
+  SpanCharacteristic *lampPower;             // store a reference to a generic SpanCharacteristic that will be instantiated as the On() Characteristic in the constructor()
   
-  TableLamp(int lampPin) : Service::LightBulb(){       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
+  TableLamp(int lampPin) : Service::LightBulb() {       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
 
-    lampPower=new Characteristic::On();      // instantiate the On Characteristic and save it as lampPower
+    lampPower=new Characteristic::On();      // instantiate the On() Characteristic and save it as lampPower
     this->lampPin=lampPin;                   // save the pin number for the hypothetical relay
     pinMode(lampPin,OUTPUT);                 // configure the pin as an output using the standard Arduino pinMode function                       
     
@@ -195,23 +196,23 @@ struct TableLamp : Service::LightBulb{
 };
 ```
 
-Now we are ready to implement our `update()` method.  Though `update()` takes no arguments, it does have a boolean return value, which lets HomeKit know whether its request to update the Table Lamp was successful (true) or unsuccessful (false).  Within the `update()` method you'll have access to all the Characteristics in the Service, which is this case is just the On Characterisrtic we named lampPower.  HomeSpan Characteristics implement a variety of methods that provide information on the status of the Characteristics, whether there is a request that they be updated, and what the update value should be.  Since our TableLamp Service only defines a single Characteristic that means whenever `update()` is called there must have been a request by HomeKit to update the On Characteristic and we do not have to check to see if it is being updated.  However, we do need to know the value that HomeKit is requesting.  To retrieve this value we use the getNewVal() method as such: `lampPower->getNewVal()`.  This returns the new value for the On Characteristic requested by HomeKit.  This will either be true (1) or false (0) depending on whether HomeKit would like the light turned on or off.  We can thus use this value to update the lampPin accordingly.  Our complete TableLamp Service now looks like this:
+Now we are ready to implement our `update()` method.  Though `update()` takes no arguments, it does have a boolean return value, which lets HomeKit know whether its request to update the Table Lamp was successful (true) or unsuccessful (false).  Within the `update()` method you'll have access to all the Characteristics in the Service, which in this case is just the On() Characteristic we named lampPower.  HomeSpan Characteristics implement a variety of methods that provide information on the status of the Characteristics, whether there is a request that they be updated, and what the update value should be.  Since our TableLamp Service only defines a single Characteristic that means whenever `update()` is called there must have been a request by HomeKit to update the On() Characteristic and we do not have to check to see if it is being updated.  However, we do need to know the value that HomeKit is requesting.  To retrieve this value we use the `getNewVal()` method as such: `lampPower->getNewVal()`.  This returns the new value for the On() Characteristic requested by HomeKit.  This will either be true (1) or false (0) depending on whether HomeKit would like the light turned on or off.  We can thus use this value to update the lampPin accordingly.  Our complete TableLamp Service now looks like this:
 
 ```C++
-struct TableLamp : Service::LightBulb{
+struct TableLamp : Service::LightBulb {
 
   int lampPin;                               // store the pin number connected to a hypothetical relay that turns the Table Lamp on/off
-  SpanCharacteristic *lampPower;             // store a reference to the On Characteristic
+  SpanCharacteristic *lampPower;             // store a reference to a generic SpanCharacteristic that will be instantiated as the On() Characteristic in the constructor()
   
-  TableLamp(int lampPin) : Service::LightBulb(){       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
+  TableLamp(int lampPin) : Service::LightBulb() {       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
 
-    lampPower=new Characteristic::On();      // instantiate the On Characteristic and save it as lampPower
+    lampPower=new Characteristic::On();      // instantiate the On() Characteristic and save it as lampPower
     this->lampPin=lampPin;                   // save the pin number for the hypothetical relay
     pinMode(lampPin,OUTPUT);                 // configure the pin as an output using the standard Arduino pinMode function                       
     
   } // end constructor()
   
-  boolean update(){                          // update() method
+  boolean update() override {                          // update() method
 
     digitalWrite(lampPin,lampPower->getNewVal());      // use standard Arduino digitalWrite function to change the ledPin to either high or low based on the value requested by HomeKit
    
@@ -222,7 +223,7 @@ struct TableLamp : Service::LightBulb{
 };
 ```
 
-Finally, we prepend our derived TableLamp Service to the original sketch and replace the instantiation of our generic LightBulb Service and On Characteristic:
+Finally, we prepend our derived TableLamp Service to the original sketch and replace the instantiation of our generic LightBulb() Service and On() Characteristic:
 
 ```C++
 new Service::LightBulb();                       // Create the Light Bulb Service
@@ -240,26 +241,22 @@ where 17 specifies the ESP32 pin number that is connected to the hypothetical re
 Our completed HomeSpan sketch to operate a Table Lamp is presented in full below.  Note it is also available in the Arduino IDE under *File → Examples → HomeSpan → Other Examples → TableLamp*.
 
 ```C++
-/* HomeSpan Table Lamp Example */
-
 #include "HomeSpan.h"         // include the HomeSpan library
 
-//// Define the TableLamp Service ////
-
-struct TableLamp : Service::LightBulb{
+struct TableLamp : Service::LightBulb {
 
   int lampPin;                               // store the pin number connected to a hypothetical relay that turns the Table Lamp on/off
-  SpanCharacteristic *lampPower;             // store a reference to the On Characteristic
+  SpanCharacteristic *lampPower;             // store a reference to a generic SpanCharacteristic that will be instantiated as the On() Characteristic in the constructor()
   
-  TableLamp(int lampPin) : Service::LightBulb(){       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
+  TableLamp(int lampPin) : Service::LightBulb() {       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
 
-    lampPower=new Characteristic::On();      // instantiate the On Characteristic and save it as lampPower
+    lampPower=new Characteristic::On();      // instantiate the On() Characteristic and save it as lampPower
     this->lampPin=lampPin;                   // save the pin number for the hypothetical relay
     pinMode(lampPin,OUTPUT);                 // configure the pin as an output using the standard Arduino pinMode function                       
     
   } // end constructor()
   
-  boolean update(){                          // update() method
+  boolean update() override {                          // update() method
 
     digitalWrite(lampPin,lampPower->getNewVal());      // use standard Arduino digitalWrite function to change the ledPin to either high or low based on the value requested by HomeKit
    
@@ -269,7 +266,7 @@ struct TableLamp : Service::LightBulb{
   
 };
 
-//// INITIALIZE HOMESPAN AND CREATE THE HAP ACCESSORY ATTRIBUTE DATABASE ////
+/////////////////////
 
 void setup() {     
  
@@ -277,16 +274,15 @@ void setup() {
   
   homeSpan.begin();           // initialize HomeSpan
 
-  new SpanAccessory();           // Table Lamp Accessory
+  new SpanAccessory();        // Table Lamp Accessory
   
-    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation Service  
-      new Characteristic::Identify();               // HAP requires the Accessory Information Service to include the Identify Characteristic
-       
-   new TableLamp(17);                               // instantiate the TableLamp Service (defined below) with lampPin set to 17
+    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation() Service  
+      new Characteristic::Identify();                 // HAP requires the AccessoryInformation() Service to include the Identify Characteristic
+      new Characteristic::Name("My Lamp");            // Optional Characteristic to provide a name for the Accessory Tile in Home App
+        
+    new TableLamp(17);                              // instantiate the TableLamp Service (defined above) with lampPin set to 17
   
 } // end of setup()
-
-//// RUN HOMESPAN ////
 
 void loop(){
 
@@ -295,7 +291,7 @@ void loop(){
 } // end of loop()
 ```
 
-This fully working example is ready to be uploaded to your ESP32 device where is can be used to operate a hypothetical table lamp connected by a relay to pin 17.  Alternatively, you can simply connect an LED to pin 17 and see how it works!  Congratulations, you've created your first HomeSpan Sketch.
+This fully working example is ready to be uploaded to your ESP32 device where it can be used to operate a hypothetical table lamp connected by a relay to pin 17.  Alternatively, you can simply connect an LED to pin 17 and see how it works!  Congratulations, you've created your first HomeSpan Sketch.
 
 ## Multi-File Sketches
 
@@ -305,7 +301,7 @@ In this fashion, we can create a "library" of device-specific structures for rea
 
 # Exploring More
 
-Though the example above is a good illustration of a basic HomeSpan sketch, it only scratches the surface of HomeSpan features.  The best way to learn about the full suite of HomeSpan functions is by exploring the [HomeSpan Tutorials](Tutorials.md), either online in GitHub, or by opening each tutorial-sketch from within the Arduino IDE.  The later method is preferred since you can also compile and upload the tutorial sketches to your device to see them in action.
+Though the example above is a good illustration of a basic HomeSpan sketch, it only scratches the surface of HomeSpan features.  The best way to learn about the full suite of HomeSpan functions is by exploring the [HomeSpan Tutorials](Tutorials.md), either online in GitHub, or by opening each tutorial-sketch from within the Arduino IDE.  The latter method is preferred since you can also compile and upload the tutorial sketches to your device to see them in action.
 
 In addition, you should read through the [HomeSpan API Reference](Reference.md) pages for complete details on every HomeSpan object, structure, method, and function, including some less-used functions that are not covered in any of the tutorials.
 
