@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2022 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -27,12 +27,12 @@
 
 #include "HomeSpan.h"         // include the HomeSpan library
 
-struct TableLamp : Service::LightBulb{
+struct TableLamp : Service::LightBulb {
 
   int lampPin;                               // store the pin number connected to a hypothetical relay that turns the Table Lamp on/off
   SpanCharacteristic *lampPower;             // store a reference to the On Characteristic
   
-  TableLamp(int lampPin) : Service::LightBulb(){       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
+  TableLamp(int lampPin) : Service::LightBulb() {       // constructor() method for TableLamp defined with one parameter.  Note we also call the constructor() method for the LightBulb Service.
 
     lampPower=new Characteristic::On();      // instantiate the On Characteristic and save it as lampPower
     this->lampPin=lampPin;                   // save the pin number for the hypothetical relay
@@ -40,7 +40,7 @@ struct TableLamp : Service::LightBulb{
     
   } // end constructor()
   
-  boolean update(){                          // update() method
+  boolean update() override {                          // update() method
 
     digitalWrite(lampPin,lampPower->getNewVal());      // use standard Arduino digitalWrite function to change the ledPin to either high or low based on the value requested by HomeKit
    
@@ -50,18 +50,21 @@ struct TableLamp : Service::LightBulb{
   
 };
 
+/////////////////////
+
 void setup() {     
  
   Serial.begin(115200);       // start the Serial interface
   
   homeSpan.begin();           // initialize HomeSpan
 
-  new SpanAccessory();           // Table Lamp Accessory
+  new SpanAccessory();        // Table Lamp Accessory
   
-    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation Service  
-      new Characteristic::Identify();               // HAP requires the Accessory Information Service to include the Identify Characteristic
+    new Service::AccessoryInformation();            // HAP requires every Accessory to implement an AccessoryInformation() Service  
+      new Characteristic::Identify();               // HAP requires the AccessoryInformation() Service to include the Identify Characteristic
+      new Characteristic::Name("My Lamp");          // Optional Characteristic to provide a name for the Accessory Tile in Home App
         
-    new TableLamp(17);                              // instantiate the TableLamp Service (defined below) with lampPin set to 17
+    new TableLamp(13);                              // instantiate the TableLamp Service (defined above) with lampPin set to 17
   
 } // end of setup()
 
