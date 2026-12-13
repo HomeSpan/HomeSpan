@@ -30,7 +30,7 @@ struct DEV_WindowShade : Service::WindowCovering {     // A motorized Window Sha
 
   } // end constructor
 
-  boolean update(){                              // update() method
+  boolean update() override {                         // update() method
 
     if(target->updated()){                            // check to see if shade target position was updated
       if(target->getNewVal()>current->getVal()){      // if the target-position requested is greater than the current-position, simply log a "raise" message  
@@ -50,7 +50,7 @@ struct DEV_WindowShade : Service::WindowCovering {     // A motorized Window Sha
   
   } // update
 
-  void loop(){                                     // loop() method
+  void loop() override {                                // loop() method
 
     // Here we simulate a window shade that takes 5 seconds to move to its new target position
     

@@ -26,7 +26,7 @@
  ********************************************************************************/
  
 // This example demonstrates how to control a real-world Servo Motor using HomeSpan's
-// ServoPin Class. The code builds upon the WindowShade Accessory from Example 16 by
+// ServoPin Class. The code builds upon the WindowShade Accessory from Example 10 by
 // adding a Horizontal Tilt Characteristic that is controlled by a Servo connected to the ESP32.
 
 #include "HomeSpan.h" 
