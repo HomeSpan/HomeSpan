@@ -152,17 +152,24 @@ void SRP6A::createPublicKey(const Verification *vData, uint8_t *publicKey){
 
 //////////////////////////////////////
 
-void SRP6A::createSessionKey(const uint8_t *publicKey, size_t len){
+int SRP6A::createSessionKey(const uint8_t *publicKey, size_t len){
 
   TempBuffer<uint8_t> tBuf(768);                  // temporary buffer for staging
   TempBuffer<uint8_t> tHash(64);                  // temporary buffer for storing SHA-512 results
 
+  if(len==0 || len>384)                          // A must be 1..384 bytes
+    return(0);
+
   mbedtls_mpi_read_binary(&A,publicKey,len);      // load client PublicKey into A
+
+  mbedtls_mpi_mod_mpi(&t1,&A,&N);                 // RFC 5054 2.5.4 - abort if A % N == 0
+  if(mbedtls_mpi_cmp_int(&t1,0)==0)
+    return(0);
 
   // compute u = SHA512( PAD(A) | PAD(B) )
   
-  mbedtls_mpi_write_binary(&A,tBuf,384);          // write A into first half of staging buffer (padding with initial zeros is less than 384 bytes)
-  mbedtls_mpi_write_binary(&B,tBuf+384,384);      // write B into second half of staging buffer (padding with initial zeros is less than 384 bytes)
+  mbedtls_mpi_write_binary(&A,tBuf,384);          // write A into first half of staging buffer (padding with initial zeros if less than 384 bytes)
+  mbedtls_mpi_write_binary(&B,tBuf+384,384);      // write B into second half of staging buffer (padding with initial zeros if less than 384 bytes)
   crypto_hash_sha512(tHash,tBuf,768);             // create hash of data
   mbedtls_mpi_read_binary(&u,tHash,64);           // load hash result into mpi structure u
 
@@ -178,6 +185,7 @@ void SRP6A::createSessionKey(const uint8_t *publicKey, size_t len){
   mbedtls_mpi_write_binary(&S,tBuf,384);          // write S into staging buffer (only first half of buffer will be used)
   crypto_hash_sha512(K,tBuf,384);                 // create hash of data - this is the SRP SHARED SESSION KEY, K
   
+  return(1);
 }
 
 //////////////////////////////////////
