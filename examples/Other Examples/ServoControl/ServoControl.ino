@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2022 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -26,7 +26,7 @@
  ********************************************************************************/
  
 // This example demonstrates how to control a real-world Servo Motor using HomeSpan's
-// ServoPin Class. The code builds upon the WindowShade Accessory from Example 13 by
+// ServoPin Class. The code builds upon the WindowShade Accessory from Example 16 by
 // adding a Horizontal Tilt Characteristic that is controlled by a Servo connected to the ESP32.
 
 #include "HomeSpan.h" 
@@ -36,16 +36,9 @@ void setup() {
 
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Bridges,"HomeSpan Bridge");
+  homeSpan.begin(Category::WindowCoverings,"HomeSpan Servo Test");
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify();
-      
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-      new Characteristic::Name("Window Shade");
+  SPAN_ACCESSORY("Window Shade");
     new DEV_WindowShade(18);                                                            // Create a motorized Window Shade with a Servo attached to Pin 18 that controls the Horizontal Tilt of the Shade
 
 } // end of setup()

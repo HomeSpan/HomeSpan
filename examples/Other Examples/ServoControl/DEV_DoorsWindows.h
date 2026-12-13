@@ -26,8 +26,7 @@ struct DEV_WindowShade : Service::WindowCovering {     // A motorized Window Sha
     
     hTiltServo=new ServoPin(hTiltServoPin);
        
-    Serial.print("Configuring Motorized Window Shade");   // initialization message
-    Serial.print("\n");
+    LOG0("Configuring Motorized Window Shade\n");   // initialization message
 
   } // end constructor
 
