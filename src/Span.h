@@ -419,25 +419,25 @@ namespace Service {
 
   CREATE_SERV(InputSource,D9)   // Defines an Input Source for a TV.  Use only as a Linked Service for the <b>Television</b> Service.
       REQ(Identifier);
-      OPT(ConfiguredName);
-      OPT(IsConfigured);
-      OPT(CurrentVisibilityState);
+      REQ(ConfiguredName);
+      REQ(IsConfigured);
+      REQ(CurrentVisibilityState);
       OPT(TargetVisibilityState);
   END_SERV
 
   CREATE_SERV(Television,D8)    // Defines a TV.  Optional Linked Services: <b>InputSource</b> and <b>TelevisionSpeaker</b>.
     REQ(Active);
+    REQ(ConfiguredName);
     OPT(ActiveIdentifier);
     OPT(DisplayOrder);
     OPT(RemoteKey);
     OPT(PowerModeSelection);      
-    OPT(ConfiguredName);
   END_SERV
 
   CREATE_SERV(TelevisionSpeaker,113)    // Defines a Television Speaker that can be controlled via the Remote Control widget on an iPhone.  Use only as a Linked Service for the <b>Television</b> Service.
     REQ(VolumeControlType);
-    REQ(VolumeSelector);      
-    OPT(ConfiguredName);
+    REQ(VolumeSelector);
+    OPT(Mute);      
   END_SERV  
 
   SERVICES_GROUP // Miscellaneous
@@ -534,7 +534,7 @@ namespace Characteristic {
   CREATE_CHAR(STRING_t,Manufacturer,"HomeSpan",NULL,NULL);  // any string - informational only
   CREATE_CHAR(STRING_t,Model,"HomeSpan-ESP32",NULL,NULL);  // any string - informational only
   CREATE_CHAR(BOOL_t,MotionDetected,0,0,1,NOT_DETECTED,DETECTED);  // indicates if motion is detected
-  CREATE_CHAR(BOOL_t,Mute,0,0,1,OFF,ON); // not used
+  CREATE_CHAR(BOOL_t,Mute,0,0,1,OFF,ON); // triggers an update when the mute icon is pressed in the Remote Control widget on an iPhone
   CREATE_CHAR(STRING_t,Name,"unnamed",NULL,NULL); // default display name of the Accessory
   CREATE_CHAR(FLOAT_t,NitrogenDioxideDensity,0,0,1000);  // measured in &micro;g/m<sup>3</sup>
   CREATE_CHAR(BOOL_t,ObstructionDetected,0,0,1,NOT_DETECTED,DETECTED);  // indicates if obstruction is detected

@@ -116,7 +116,7 @@ struct HapCharacteristics {
   HAPCHAR( InputDeviceType, DC, PR+EV, UINT8, true );
   HAPCHAR( InputSourceType, DB, PR+EV, UINT8, true );
   HAPCHAR( InUse, D2, PR+EV, UINT8, true );
-  HAPCHAR( IsConfigured, D6, PR+EV, UINT8, true );
+  HAPCHAR( IsConfigured, D6, PW+PR+EV, UINT8, true );
   HAPCHAR( LeakDetected, 70, PR+EV, UINT8, true );  
   HAPCHAR( LockCurrentState, 1D, PR+EV, UINT8, true );  
   HAPCHAR( LockPhysicalControls, A7, PW+PR+EV, UINT8, true );

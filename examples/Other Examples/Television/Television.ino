@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2021-2022 Gregg E. Berman
+ *  Copyright (c) 2021-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -25,96 +25,187 @@
  *  
  ********************************************************************************/
  
- // HomeSpan Television Service Example
+// HomeSpan Television Service Example
 
-// Covers all Characteristics of the Television Service that appear to
-// be supported in the iOS 15 version of the Home App.  Note these Services
-// are not documented by Apple and are not officially part HAP-R2.
-//
-// For Service::Television():
-//
-//    * Characteristic::Active()
-//    * Characteristic::ConfiguredName()
-//    * Characteristic::ActiveIdentifier()
-//    * Characteristic::RemoteKey()
-//    * Characteristic::PowerModeSelection()
-//
-// For Service::InputSource():
-//
-//    * Characteristic::ConfiguredName()
-//    * Characteristic::ConfiguredNameStatic()        // a HomeSpan-specific variation of ConfiguredName()
-//    * Characteristic::Identifier()
-//    * Characteristic::IsConfigured()
-//    * Characteristic::CurrentVisibilityState()
-//    * Characteristic::TargetVisibilityState()
-
-// NOTE: This example is only designed to demonstrate how Television Services and Characteristics
-// appear in the Home App, and what they each control.  To keep things simple, actions for the
-// Input Sources have NOT been implemented in the code below.  For example, the code below does not include
-// any logic to update CurrentVisibilityState when the TargetVisibilityState checkboxes are clicked.
+// Demonstrates how to use the Television(), InputSource(), and
+// TelevisionSpeaker() Services supported by the Home App as of iOS 27.
 
 #include "HomeSpan.h"
 
+///////////////////////////////
+
+struct TVSource : Service::InputSource {
+
+  Characteristic::CurrentVisibilityState currentVis{currentVis.VISIBLE,true};         // Indicates whether or not a specific TVSource is visible as a choice in the Home App source selector for the TV
+  Characteristic::TargetVisibilityState targetVis{targetVis.VISIBLE,true};            // Creates a checkbox on the Settings Panel for the TV allowing the user to set the visibility of each configured TVSource
+  Characteristic::IsConfigured configured{true,true};                                 // Indicates whether a specific TVSource is configured and thus available at all in the Settings Panel for the TV
+
+  Characteristic::ConfiguredName *sourceName;                                         // Name of the TVSource - can be changed at any time in Home App
+  Characteristic::Identifier *sourceID;                                               // A fixed (static) Identifier Code for the TVSource
+
+  TVSource(uint32_t id, const char *name) : Service::InputSource() {
+    sourceID = new Characteristic::Identifier(id);
+    sourceName = new Characteristic::ConfiguredName(name,true);
+  }
+
+  void loop() override {
+    if(currentVis.getVal()!=targetVis.getVal())             // Set the TVSource visibility to match any changes in user-requested target visibility
+      currentVis.setVal(targetVis.getVal());
+  }
+};
+
+///////////////////////////////
+
+struct TVSpeaker : Service::TelevisionSpeaker {
+
+  Characteristic::VolumeSelector volume;                    // Applicable only from Remote Control Widget on iPhone
+  Characteristic::Mute mute;                                // Applicable only from Remote Control Widget on iPhone
+
+  TVSpeaker() : Service::TelevisionSpeaker() {
+    new Characteristic::VolumeControlType;                  // Required, but meaningless Characteristic
+  }
+
+  boolean update() override {
+
+    if(volume.updated()){
+      LOG0("Volume key pressed: %s\n",volume.getNewVal()?"DOWN":"UP");
+    }
+
+    if(mute.updated()){
+      LOG0("Mute key pressed: %s\n",mute.getNewVal()?"MUTE":"UN-MUTE");
+    }
+
+    return(true);
+  }
+};
+
+///////////////////////////////
+
 struct HomeSpanTV : Service::Television {
 
-    SpanCharacteristic *active = new Characteristic::Active(0);                     // TV On/Off (set to Off at start-up)
-    SpanCharacteristic *activeID = new Characteristic::ActiveIdentifier(3);         // Sets HDMI 3 on start-up
-    SpanCharacteristic *remoteKey = new Characteristic::RemoteKey();                // Used to receive button presses from the Remote Control widget
-    SpanCharacteristic *settingsKey = new Characteristic::PowerModeSelection();     // Adds "View TV Setting" option to Selection Screen  
+  Characteristic::Active power{0,true};                         // TV On/Off (set to Off at start-up)
+  Characteristic::ActiveIdentifier selectedInput{3,true};       // Sets HDMI 3 on start-up
+  Characteristic::RemoteKey remoteKeyPress;                     // Used to receive button presses from the Remote Control widget
+  Characteristic::PowerModeSelection viewTVSettings;            // Adds "View TV Setting" option to Selection Screen
 
-    HomeSpanTV(const char *name) : Service::Television() {
-      new Characteristic::ConfiguredName(name);             // Name of TV
-      Serial.printf("Configured TV: %s\n",name);
+  HomeSpanTV(const char *name) : Service::Television() {
+    LOG0("Configured HomeSpan TV: '%s'\n",name);
+    new Characteristic::ConfiguredName(name);                   // REQUIRED for a TV - Home App uses ConfiguredName() and not the name of the Accessory for the Accessory Tile
+
+    // For fun, immediately below we create two optional, user-defined CLI functions to view and
+    // interact with the TVSource Characteristics from the Serial Monitor. See further below for details.
+
+    new SpanUserCommand('s', "- show all Input Sources", listSources, this);
+    new SpanUserCommand('t', "<source> - toggle enable/disable", toggleSource, this);
+  }
+
+  boolean update() override {
+
+    if(power.updated()){
+      LOG0("Set TV Power to: %s\n",power.getNewVal()?"ON":"OFF");
     }
 
-    boolean update() override {
+    if(selectedInput.updated()){
+      for(auto tvSource : getLinks<TVSource *>("InputSource")){                     // Loop over all Linked Services of type "InputSource" to find matching Identifier
+        if(tvSource->sourceID->getVal()==selectedInput.getNewVal())
+          LOG0("Set Input Source to '%s'\n",tvSource->sourceName->getString());
+      }        
+    }
 
-      if(active->updated()){
-        Serial.printf("Set TV Power to: %s\n",active->getNewVal()?"ON":"OFF");
+    if(viewTVSettings.updated()){
+      LOG0("Received request to \"View TV Settings\"\n");
+    }
+    
+    if(remoteKeyPress.updated()){
+      LOG0("Remote Control key pressed: ");
+      switch(remoteKeyPress.getNewVal()){
+        case remoteKeyPress.UP:
+          LOG0("UP ARROW\n");
+          break;
+        case remoteKeyPress.DOWN:
+          LOG0("DOWN ARROW\n");
+          break;
+        case remoteKeyPress.LEFT:
+          LOG0("LEFT ARROW\n");
+          break;
+        case remoteKeyPress.RIGHT:
+          LOG0("RIGHT ARROW\n");
+          break;
+        case remoteKeyPress.CENTER:
+          LOG0("SELECT\n");
+          break;
+        case remoteKeyPress.BACK:
+          LOG0("BACK\n");
+          break;
+        case remoteKeyPress.PLAY_PAUSE:
+          LOG0("PLAY/PAUSE\n");
+          break;
+        case remoteKeyPress.INFO:
+          LOG0("INFO\n");
+          break;
+        default:
+          Serial.print("UNKNOWN KEY\n");
       }
+    }
 
-      if(activeID->updated()){
-        Serial.printf("Set Input Source to HDMI-%d\n",activeID->getNewVal());        
-      }
+    return(true);
+  }
 
-      if(settingsKey->updated()){
-        Serial.printf("Received request to \"View TV Settings\"\n");
-      }
-      
-      if(remoteKey->updated()){
-        Serial.printf("Remote Control key pressed: ");
-        switch(remoteKey->getNewVal()){
-          case 4:
-            Serial.printf("UP ARROW\n");
-            break;
-          case 5:
-            Serial.printf("DOWN ARROW\n");
-            break;
-          case 6:
-            Serial.printf("LEFT ARROW\n");
-            break;
-          case 7:
-            Serial.printf("RIGHT ARROW\n");
-            break;
-          case 8:
-            Serial.printf("SELECT\n");
-            break;
-          case 9:
-            Serial.printf("BACK\n");
-            break;
-          case 11:
-            Serial.printf("PLAY/PAUSE\n");
-            break;
-          case 15:
-            Serial.printf("INFO\n");
-            break;
-          default:
-            Serial.print("UNKNOWN KEY\n");
+  // Below are the two optional user-defined CLI functions we instantiated above.  The first, listSources,
+  // prints to the Serial Monitor the name of each TVSource Linked to the TV; whether the TVSource is
+  // configured for use; and if so, whether it is visible as a choice in the Home App source selector.
+  // To use, type '@s' into the Serial Monitor.
+
+  // Note that from within the Home App Settings Panel for TV, users can change the name and visibility of
+  // each TVSource. However, the Home App does not provide a control for the user to set whether a TVSource
+  // is configured.  If a TVSource has been configured (as initially set in this sketch), it shows up in the
+  // Settings Panel; else it does not and is not accessible in the Home App.
+
+  // To solve this shortcoming in the Home App, the second CLI function, toggleSource, provides a way to
+  // toggle the configurability of each TVSource directly from the Serial Monitor.  To use, type '@t "source"'
+  // into the Serial Monitor, where source is the name of the TVSource to toggle.  Name matches are case-insensitive
+  // and the function trims all leading and trailing spaces.  Toggling the configurabilty of a TVSource cause it to
+  // either show up in, or be removed from, the TV Settings Panel.
+
+  static void listSources(const char *buf, void *arg){
+
+    HomeSpanTV *tv = (HomeSpanTV *)arg;
+    LOG0("\n");
+    for(auto tvSource : tv->getLinks<TVSource *>("InputSource"))                     // Loop over all Linked Services of type InputSource()
+      LOG0("Source=%-10s  Configured=%-3s    Visible=%-3s\n",tvSource->sourceName->getString(),
+            tvSource->configured.getVal()?"YES":"NO",tvSource->configured.getVal()?(tvSource->currentVis.getVal()?"NO":"YES"):"N/A");
+    LOG0("\n");
+  }
+
+  static void toggleSource(const char *buf, void *arg){
+
+    HomeSpanTV *tv = (HomeSpanTV *)arg;
+
+    String name = String(buf+1);
+    name.trim();
+
+    buf++;
+    while(*buf==' ')   // strip out any leading spaces
+      buf++;
+
+    boolean found=false;
+    for(auto tvSource : tv->getLinks<TVSource *>("InputSource")){                    // Loop over all Linked Services of type InputSource()
+      if(!strcasecmp(name.c_str(),tvSource->sourceName->getString())){
+        found=true;
+        if(tvSource->configured.getVal()){
+          LOG0("Source '%s' has been disabled\n",tvSource->sourceName->getString());
+          tvSource->configured.setVal(false);
+          tvSource->targetVis.setVal(1);
+        } else {
+          LOG0("Source '%s' has been enabled\n",tvSource->sourceName->getString());
+          tvSource->configured.setVal(true);
         }
       }
-
-      return(true);
     }
+    if(!found)
+      LOG0("Source '%s' not found\n",name.c_str());
+  }
+
 };
 
 ///////////////////////////////
@@ -125,86 +216,16 @@ void setup() {
  
   homeSpan.begin(Category::Television,"HomeSpan Television");
 
-  SPAN_ACCESSORY();
+  SPAN_ACCESSORY("Test TV");                        // NOTE: Home App behavior unique to TVs - this name will be used ONLY during pairing, and NOT for the Accessory Tile
 
-  // Below we define 10 different InputSource Services using different combinations
-  // of Characteristics to demonstrate how they interact and appear to the user in the Home App
-       
-  SpanService *hdmi1 = new Service::InputSource();    // Source included in Selection List, but excluded from Settings Screen
-    new Characteristic::ConfiguredName("HDMI 1");
-    new Characteristic::Identifier(1);
-
-  SpanService *hdmi2 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 2");
-    new Characteristic::Identifier(2);
-    new Characteristic::IsConfigured(0);              // Source excluded from both the Selection List and the Settings Screen
-
-  SpanService *hdmi3 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 3");
-    new Characteristic::Identifier(3);
-    new Characteristic::IsConfigured(1);              // Source included in both the Selection List and the Settings Screen
-
-  SpanService *hdmi4 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 4");
-    new Characteristic::Identifier(4);
-    new Characteristic::IsConfigured(1);              // Source included in the Settings Screen...
-    new Characteristic::CurrentVisibilityState(1);    // ...but excluded from the Selection List 
-
-  SpanService *hdmi5 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 5");
-    new Characteristic::Identifier(5);
-    new Characteristic::IsConfigured(1);              // Source included in the Settings Screen...
-    new Characteristic::CurrentVisibilityState(0);    // ...and included in the Selection List 
-
-  SpanService *hdmi6 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 6");
-    new Characteristic::Identifier(6);
-    new Characteristic::IsConfigured(0);              // Source excluded from both the Selection List and the Settings Screen
-    new Characteristic::CurrentVisibilityState(0);    // If IsConfigured(0) is specified, CurrentVisibilityState() has no effect
-
-  SpanService *hdmi7 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 7");
-    new Characteristic::Identifier(7);
-    new Characteristic::IsConfigured(1);              // Source included in the Settings Screen...
-    new Characteristic::CurrentVisibilityState(0);    // ...and included in the Selection List...
-    new Characteristic::TargetVisibilityState(0);     // ...and a "checked" checkbox is provided on the Settings Screen that can be used to toggle CurrentVisibilityState()
-
-  SpanService *hdmi8 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 8");
-    new Characteristic::Identifier(8);
-    new Characteristic::IsConfigured(1);              // Source included in the Settings Screen...
-    new Characteristic::CurrentVisibilityState(1);    // ...but excluded from the Selection List...
-    new Characteristic::TargetVisibilityState(1);     // ...and an "un-checked" checkbox is provided on the Settings Screen that can be used to toggle CurrentVisibilityState()    
-   
-  SpanService *hdmi9 = new Service::InputSource();
-    new Characteristic::ConfiguredName("HDMI 9");
-    new Characteristic::IsConfigured(1);              // Source included in the Settings Screen...
-    new Characteristic::CurrentVisibilityState(0);    // ...but without an Identifier() set, the Source is excluded from the Selection List regardless of CurrentVisibilityState(0)
-    new Characteristic::TargetVisibilityState(0);
-    
-  SpanService *hdmi10 = new Service::InputSource();
-    (new Characteristic::ConfiguredName("HDMI 10"))->removePerms(PW);    // Source Name permissions changed and now cannot be edited in Settings Screen
-    new Characteristic::Identifier(10);
-    new Characteristic::IsConfigured(1);              // Source included in the Settings Screen...
-    new Characteristic::CurrentVisibilityState(0);    // ...and included in the Selection List...
-    new Characteristic::TargetVisibilityState(0);     // ...and a "checked" checkbox is provided on the Settings Screen that can be used to toggle CurrentVisibilityState()
-
-  SpanService *speaker = new Service::TelevisionSpeaker();
-    new Characteristic::VolumeSelector();
-    new Characteristic::VolumeControlType(3);
-
-  (new HomeSpanTV("Test TV"))                         // Define a Television Service.  Must link in InputSources!
-    ->addLink(hdmi1)
-    ->addLink(hdmi2)
-    ->addLink(hdmi3)
-    ->addLink(hdmi4)
-    ->addLink(hdmi5)
-    ->addLink(hdmi6)
-    ->addLink(hdmi7)
-    ->addLink(hdmi8)
-    ->addLink(hdmi9)
-    ->addLink(hdmi10)
-    ->addLink(speaker)
+  (new HomeSpanTV("My TV"))                         // Define a Television Service - the name specified here is what the Home App will use for the Accessory Tile
+    ->addLink(new TVSource(10,"HDMI-1"))            // Link in the TV Source Inputs
+    ->addLink(new TVSource(20,"HDMI-2"))
+    ->addLink(new TVSource(30,"HDMI-3"))
+    ->addLink(new TVSource(100,"Amazon"))
+    ->addLink(new TVSource(110,"Netflix"))
+    ->addLink(new TVSource(120,"Hulu"))
+    ->addLink(new TVSpeaker())                      // Link in the TV Speaker
     ;
       
 }
