@@ -161,7 +161,7 @@ An additional Pixel example demonstrating how to implement an RGBWC Pixel light-
 Demonstrates how to create Custom Services and Custom Characteristics in HomeSpan to implement an Atmospheric Pressure Sensor recognized by the *Eve for HomeKit* app.  See [Custom Characteristics and Custom Services Macros](Reference.md#custom-characteristics-and-custom-services-macros) for full details
  
 ### [ProgrammableHub](../examples/Other%20Examples/ProgrammableHub)
-Demonstrates how to implement a fully programmable Light Accessory Hub that allows the user to *dynamically* add/delete up to 12 Light Accessories directly through a device-hosted *web interface* or via HomeSpan's *command-line inteface*.  Each light can be configured as dimmable/non-dimmable with either no color control, full RGB color control, or color-temperature control.  Builds upon many of the techniques used in [Example 17](../examples/17-AdvancedTechniques)
+Demonstrates how to implement a fully programmable Light Accessory Hub that allows the user to *dynamically* add/delete up to 12 Light Accessories directly through a device-hosted *web interface* or via HomeSpan's *command-line inteface*.  Each light can be configured as dimmable/non-dimmable with either no color control, full RGB color control, or color-temperature control.  Builds upon many of the advanced techniques used in Example 17
 
 ### [RemoteSensors](../examples/Other%20Examples/RemoteSensors)
 Demonstrates how *SpanCast* can be used to transmit messages from a battery-powered remote Air Quality Sensor running a light-weight sketch, to a wall-powered Air Quality Station running a full HomeSpan sketch implementing an Air Quality Sensor Accessory.  See HomeSpan's [SpanCast Repository](https://github.com/HomeSpan/SpanCast) for full details regarding the *SpanCast* class and all of its methods
@@ -176,7 +176,7 @@ Demonstrates how to use the *StepperControl* class to operate a stepper motor.  
 Demonstrates how to create a Custom Partition Scheme for your sketch by adding a *partitions.csv* file to your sketch folder.  Can be used to expand the size of the non-volatile-storage (NVS) partition, which may be needed when creating a HomeSpan device with many Accessories whose Characteristics you want to save in NVS
 
 ### [ExternalReference](../examples/Other%20Examples/ExternalReference)
-Demonstrates how to access Characteristics of Services from outside those Services, such as from within the main Arduino `loop()`.  In this sketch we re-create the two LEDs in Example 5 with an added function in the main Arduino `loop()` that checks if both LEDs are on at the same time, and if so, they are automatically turned off
+Demonstrates how to access Characteristics of Services from outside those Services, such as from within the main Arduino `loop()`.  In this sketch we create two ordinary Lightbulb Accessories with an added function in the main Arduino `loop()` that checks if both Lights are on at the same time, and if so, they are both automatically turned off
 
 ### [MultiThreading](../examples/Other%20Examples/MultiThreading)
 Demonstrates how to use HomeSpan in a multi-threaded environment.  In this sketch we re-create a multi-threaded version of the Simple LightBulb in Example 1, but instead of calling `poll()` from the main Arduino `loop()`, we implement logic that sleeps for 10 second intervals (without interefering with HomeSpan!) and then automatically flips the power of the LightBulb from ON to OFF, or OFF to ON, depending on its current setting
