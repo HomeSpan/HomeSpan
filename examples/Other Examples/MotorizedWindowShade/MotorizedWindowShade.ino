@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2023 Gregg E. Berman
+ *  Copyright (c) 2023-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -29,7 +29,7 @@
 // StepperControl Class through the implemention of a Motorized Window Shade Accessory.
 
 // The sketch below is based on the more-fully commented WindowShade Accessory included in
-// Tutorial Example 13 (this sketch only contains comments related to the use of the stepper motors).
+// Tutorial Example 10 (this sketch only contains comments related to the use of the stepper motors).
 
 // The Accessory we will use two stepper motors:
 
@@ -70,7 +70,7 @@ struct DEV_WindowShade : Service::WindowCovering {
 
   ///////////
   
-  boolean update(){
+  boolean update() override {
 
     if(targetPos.updated()){
       
@@ -97,7 +97,7 @@ struct DEV_WindowShade : Service::WindowCovering {
 
   ///////////
 
-  void loop(){
+  void loop() override {
 
     // If the current window shade position or tilt does NOT equal the target position, BUT the motor has stopped moving,
     // we must have reached the target position, so set the current position equal to the target position
@@ -124,12 +124,10 @@ void setup() {
 
   homeSpan.begin(Category::WindowCoverings,"Motorized Shade");
 
-  // MAKE SURE TO CHANGE THE PINS NUMBERS BELOW TO MATCH YOUR ESP32 DEVICE!!!
-  // THE PINS NUMBER SPECIFIED IN THIS EXAMPLE WORK WITH THE ORIGINAL ESP32, BUT WILL LIKELY CRASH AN ESP32-S2, -S3, or -C3.
+  // MAKE SURE TO CHANGE THE PIN NUMBERS BELOW TO MATCH YOUR ESP32 DEVICE!!!
+  // THE PIN NUMBERS SPECIFIED IN THIS EXAMPLE WORK WITH THE ORIGINAL ESP32, BUT WILL LIKELY CRASH AN ESP32-S2, -S3, or -C3.
 
-  new SpanAccessory();                                                          
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
+  SPAN_ACCESSORY("My Window Shade"); 
     new DEV_WindowShade(new Stepper_TB6612(23,32,22,14,33,27), new Stepper_A3967(18,21,5,4,19));   // instantiate drivers for each board and specify pins used on ESP32
 }
 
