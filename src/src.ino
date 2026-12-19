@@ -30,22 +30,16 @@
 void setup() {
  
   Serial.begin(115200);
-  delay(2000);
 
-  homeSpan.setLogLevel(2);
-  homeSpan.enableOTA();
-  homeSpan.enableWebLog(50).setWebLogFavicon();
-  homeSpan.setCompileTime();
-  homeSpan.setStatusCallback([](HS_STATUS status){
-    WEBLOG("<span style=\"color:red\">HOMESPAN STATUS: %s</span>",homeSpan.statusString(status));
-    });
-                    
   homeSpan.begin(Category::Lighting,"HomeSpan Basic");
 
-  new SpanAccessory();
-    new Service::AccessoryInformation();  
-      new Characteristic::Identify();
-      new Characteristic::Name("My New Light");
+  SPAN_ACCESSORY("Bridge");
+
+  SPAN_ACCESSORY("Light 1");
+    new Service::LightBulb();
+      new Characteristic::On();
+
+  SPAN_ACCESSORY("Light 2");
     new Service::LightBulb();
       new Characteristic::On();
 }
