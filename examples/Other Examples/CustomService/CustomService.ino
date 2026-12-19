@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2022 Gregg E. Berman
+ *  Copyright (c) 2022-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -75,8 +75,7 @@ struct PressureSensor : Service::AtmosphericPressureSensor {         // A standa
   
   PressureSensor() : Service::AtmosphericPressureSensor{} {
         
-    Serial.print("Configuring Air Pressure Sensor");                 // initialization message
-    Serial.print("\n");
+    LOG0("Configuring Air Pressure Sensor\n");                       // initialization message
 
   } // end constructor
 
@@ -97,7 +96,7 @@ void setup() {
 
   homeSpan.begin(Category::Sensors,"Eve Air Pressure");
 
-  SPAN_ACCESSORY();  
+  SPAN_ACCESSORY("Pressure Sensor");  
     new PressureSensor();      
 
 }
