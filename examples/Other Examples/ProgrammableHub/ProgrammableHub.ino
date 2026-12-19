@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2022 Gregg E. Berman
+ *  Copyright (c) 2022-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -88,7 +88,7 @@ void setup() {
   new SpanAccessory(1);                                   // here we specified the AID=1 for clarity (it would default to 1 anyway if left blank)
     new Service::AccessoryInformation();
       new Characteristic::Identify();
-      new Characteristic::Model("HomeSpan Programmable Hub");
+      new Characteristic::Name("HomeSpan Programmable Hub");
       new Characteristic::AccessoryFlags();
 
   for(int i=0;i<MAX_LIGHTS;i++){                         // create Light Accessories based on saved data
