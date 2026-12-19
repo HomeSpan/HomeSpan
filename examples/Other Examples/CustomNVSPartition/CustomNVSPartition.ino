@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2023 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -38,29 +38,30 @@
 // a new sketch (which is likely NOT what you want to occur).
 
 // The main reason for wanting to create your own partition scheme is to expand the NVS space.
-// All of the pre-configured partition scheme you can select from the Arduino IDE provide
-// for 504 records of NVS space. This is usuall sufficient for most HomeSpan projects, but if
+// Each of the pre-configured partition schemes you can select from the Arduino IDE provide
+// for 504 records of NVS space. This is usually sufficient for most HomeSpan projects, but if
 // you have a LOT of Accessories (as per below) AND you are saving their states in NVS, you can
 // use up all the NVS space.  If this occurs, HomeSpan will warn you of low NVS space upon boot-up.
 
 // The custom partition scheme included in this sketch folder solves this problem by eliminating
-// the SPIFFs partition (which is generally not used by HomeSpan) and using this portion of the flash
-// to provide an NVS space with 3906 records --- more than enough for even the largest projects.
+// the SPIFFs partition (which is generally not used by HomeSpan) and instead uses this portion of
+// the flash to provide an NVS space with 3906 records --- more than enough for even the largest projects.
 
-// For reference, in addition to HomeSpan's internal use of NVS (about 32 records), saving a
+// For reference, in addition to HomeSpan's baseline use of NVS (about 102 records), saving a
 // numerical Characteristic consumes one additional NVS record, and saving a string Characteristic (of
-// less than 32 characters) consumes two NVS records.  Also, the ESP32 WiFi stack consumes about 130
+// less than 32 characters) consumes two NVS records.  Also, the ESP32 WiFi stack consumes about 6
 // additional NVS records once initialized.  As such, the sketch below requires:
 
-//       32 records (internal HomeSpan use)
+//      102 records (baseline HomeSpan use)
 //    + 320 records (80 Accessories * 4 saved numerical Characterstics)
 //    + 160 records (80 Accessories * 2 records per saved string Characterstic)
-//    + 130 records (with WiFi initialized)
+//    +   6 records (with WiFi initialized)
 //    ----------------------------------------
-//    = 642 NVS records needed (which exceeds the normal 504 limit, unless a custom partition scheme is used)
+//    = 588 NVS records needed (which exceeds the normal 504 limit, unless a custom partition scheme is used)
 
 // Note that once HomeSpan is paired with HomeKit, additional NVS records will be consumed to store the
-// pairing information for each verified HomeKit Controller.
+// pairing information for each verified HomeKit Controller.  To see the number of NVS records used and
+// the total number available, type 'm' into the Serial Monitor.
 
 // IMPORTANT!! When compiling under the Arduino IDE, the IDE itself first needs to make sure the size of your
 // sketch is not larger than the size of the application partitions in your partition table.  However, the IDE
@@ -83,30 +84,30 @@ struct RGB_Light : Service::LightBulb {
   Characteristic::Saturation S{0,true};
   Characteristic::Brightness V{0,true};
 
-  int lightNumber;
+  Characteristic::ConfiguredName *name;
   
   RGB_Light(int n) : Service::LightBulb(){
 
-    lightNumber=n;
-    LOG0("Configured RGB Light-%0d\n",lightNumber);           
+    String ledName = "LED-" + String(n);
+    name = new Characteristic::ConfiguredName(ledName.c_str(),true);      // save this string Characteristic (2*80 = 160 NVS records)
+    LOG0("Configured RGB %s\n",name->getString());
   }
 
-  boolean update(){
+  boolean update() override {
 
     if(power.updated())
-      LOG0("Light-%d: Power=%s",lightNumber,power.getNewVal()?"ON":"OFF");
+      LOG0("%s: Power=%s\n",name->getString(),power.getNewVal()?"ON":"OFF");
  
     if(H.updated())
-      LOG0("Light-%d: Hue=%d",lightNumber,H.getNewVal());
+      LOG0("%s: Hue=%d\n",name->getString(),H.getNewVal());
 
     if(S.updated())
-      LOG0("Light-%d: Saturation=%d",lightNumber,S.getNewVal());
+      LOG0("%s: Saturation=%d\n",name->getString(),S.getNewVal());
 
     if(V.updated())
-      LOG0("Light-%d: Brightness=%d",lightNumber,V.getNewVal());    
+      LOG0("%s: Brightness=%d\n",name->getString(),V.getNewVal());    
       
-    return(false);
-  
+    return(true);
   }
 };
 
@@ -116,19 +117,10 @@ void setup() {
 
   homeSpan.begin(Category::Lighting,"HomeSpan Max");
 
-   new SpanAccessory();
-    new Service::AccessoryInformation();  
-      new Characteristic::Identify();
+  SPAN_ACCESSORY("Large Light Bridge");
 
   for(int i=1;i<=MAX_LIGHTS;i++){
-    char c[60];
-    sprintf(c,"Light-%02d",i);
-    
-    new SpanAccessory();
-      new Service::AccessoryInformation();
-        new Characteristic::Identify();
-        new Characteristic::Name(c,true);         // save this string Characteristic (2*80 = 160 NVS records)
-        
+    SPAN_ACCESSORY("Light");              // It's okay to use the same name for each Accessory since the Home App will override this with the unique ConfiguredName() defined in RGB_Light()
       new RGB_Light(i);
   }
 
