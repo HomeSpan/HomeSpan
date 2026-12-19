@@ -170,16 +170,16 @@ Demonstrates how *SpanCast* can be used to transmit messages from a battery-powe
 Demonstrates how the *LedPin* class can use the ESP32's built-in fading control to automatically fade an LED from from one level of brightness to another over a specified period of time. See the [LedPin](PWM.md#pulse-width-modulation-pwm) page for full details
 
 ### [MotorizedWindowShade](../examples/Other%20Examples/MotorizedWindowShade)
-Demonstrates how to use the *StepperControl* class to operate a stepper motor.  Implements a motorized window shade based on [Example&nbsp;13](../examples/13-TargetStates) above. See the [Stepper Motor Control](Stepper.md) page for full details
+Demonstrates how to use the *StepperControl* class to operate a stepper motor.  Implements a motorized window shade (using a real motor) based on the Window Shade Accessory in Example 10. See the [Stepper Motor Control](Stepper.md) page for full details
 
 ### [CustomNVSPartition](../examples/Other%20Examples/CustomNVSPartition)
 Demonstrates how to create a Custom Partition Scheme for your sketch by adding a *partitions.csv* file to your sketch folder.  Can be used to expand the size of the non-volatile-storage (NVS) partition, which may be needed when creating a HomeSpan device with many Accessories whose Characteristics you want to save in NVS
 
 ### [ExternalReference](../examples/Other%20Examples/ExternalReference)
-Demonstrates how to access Characteristics of Services from outside those Services, such as from within the main Arduino `loop()`.  In this sketch we implement the CeilingFanWithLights Accessory of Example 2 with an added feature in the main Arduino `loop()` that automatically turns off one light if the other one is turned on
+Demonstrates how to access Characteristics of Services from outside those Services, such as from within the main Arduino `loop()`.  In this sketch we implement the Ceiling Fan With Lights Accessory in Example 2 with an added feature in the main Arduino `loop()` that automatically turns off one light if the other one is turned on
 
 ### [MultiThreading](../examples/Other%20Examples/MultiThreading)
-Demonstrates how to use HomeSpan in a multi-threaded environment.  In this sketch we re-create a multi-threaded version of the Simple LightBulb in Example 1, but instead of calling `poll()` from the main Arduino `loop()`, we implement logic that sleeps for 10 second intervals (without interefering with HomeSpan!) and then automatically flips the power of the LightBulb from ON to OFF, or OFF to ON, depending on its current setting
+Demonstrates how to use HomeSpan in a multi-threaded environment.  In this sketch we re-create a multi-threaded version of the Simple LightBulb Accessory in Example 1, but instead of calling `poll()` from the main Arduino `loop()`, we implement logic that sleeps for 10 second intervals (without interfering with HomeSpan!) and then automatically flips the power of the LightBulb from ON to OFF, or OFF to ON, depending on its current setting
 
 ---
 
