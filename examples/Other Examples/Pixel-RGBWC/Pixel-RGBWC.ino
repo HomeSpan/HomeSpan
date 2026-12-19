@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2024 Gregg E. Berman
+ *  Copyright (c) 2024-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -108,7 +108,7 @@ void setup() {
  
   homeSpan.begin(Category::Lighting,"RGBWC Light");
 
-  SPAN_ACCESSORY();
+  SPAN_ACCESSORY("RGBWC Bridge");
 
   SPAN_ACCESSORY("Neo RGB");
     new NeoPixel_RGB();
