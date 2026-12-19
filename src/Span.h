@@ -54,7 +54,7 @@ namespace Service {
   
   CREATE_SERV(AccessoryInformation,3E)  // Required Identification Information.  For each Accessory in a HomeSpan device this must be included as the first Service.
     REQ(Identify);
-    OPT(Name);
+    REQ(Name);
     OPT(FirmwareRevision);
     OPT(Manufacturer);
     OPT(Model);

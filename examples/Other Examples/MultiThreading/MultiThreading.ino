@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2025 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -38,7 +38,7 @@
 
 #include "HomeSpan.h"
 
-Characteristic::On *power;                  // NEW!  Create a global pointer to the On Characterstic (to be used below)
+Characteristic::On *power;                  // NEW!  Create a global pointer to the On() Characterstic (to be used below)
 
 //////////////////////////////////////
 
@@ -51,9 +51,10 @@ void setup() {
   new SpanAccessory();
     new Service::AccessoryInformation();
       new Characteristic::Identify();
+      new Characteristic::Name("My Light");
             
     new Service::LightBulb();
-      power = new Characteristic::On();     // NEW!  Save the pointer to the Characteristic in the global variable, power
+      power = new Characteristic::On();     // NEW!  Save the pointer to the On() Characteristic in the global variable, power
 
   homeSpan.autoPoll();                      // NEW!  Start autopolling.  HomeSpan will run its polling process in separate thread
 }
@@ -69,7 +70,7 @@ void loop(){
   Serial.printf("*** Flipping power of Light!\n");
 
   homeSpanPAUSE;                        // temporarily pause the HomeSpan polling process
-  power->setVal(1-power->getVal());     // flip the value of the On Characteristic using the pointer we saved above
+  power->setVal(1-power->getVal());     // flip the value of the On() Characteristic using the pointer we saved above
   
-} // note once at the end of the loop() code block HomeSpan polling automatically resumes (no need to call homeSpanRESUME)
+} // note: once the end of the loop() code block is reached HomeSpan polling automatically resumes (no need to call homeSpanRESUME)
   
