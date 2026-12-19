@@ -66,7 +66,7 @@ void setup() {
       new Characteristic::ConfiguredName("Night Light");      // ...and provide its name
 
     new Service::Fan();                                     // Finally, we create the Fan() Service
-      new Characteristic::Active();                           // Note the Fan() Service requires the Active() Characterstic to turn the fan on and off
+      new Characteristic::Active();                           // Note the Fan() Service requires the Active() Characteristic to turn the fan on and off
       new Characteristic::ConfiguredName("Big Fan");          // And as above, let's create a name for this specific Service
 
 
