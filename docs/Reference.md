@@ -865,9 +865,9 @@ A fully worked example showing how to use both the ***CUSTOM_SERV()*** and ***CU
 
 ## Other Macros
 
-### *SPAN_ACCESSORY()* and *SPAN_ACCESSORY(NAME)*
+### *SPAN_ACCESSORY(NAME)*
  
-A "convenience" macro that implements the following very common code snippet used when creating Accessories.  The last line is only included if *NAME* (a C-style string) has been included as an argument to the macro:
+A "convenience" macro that implements the following very common code snippet used when creating Accessories:
 
 ```C++
 new SpanAccessory();
