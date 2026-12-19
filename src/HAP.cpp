@@ -1475,7 +1475,7 @@ void HAPClient::tearDown(uint8_t *id){
 
 void HAPClient::printControllers(){
 
-  LOG0("Accessory ID:      %s                               LTPK: %s\n",char2String(accessory.ID,17).c_str(),hex2String(accessory.LTPK,32).c_str());
+  LOG0("Accessory ID:         %s                               LTPK: %s\n",char2String(accessory.ID,17).c_str(),hex2String(accessory.LTPK,32).c_str());
 
   if(controllerList.empty()){
     LOG0("No Paired Controllers\n");
@@ -1483,7 +1483,7 @@ void HAPClient::printControllers(){
   }
   
   for(auto it=controllerList.begin();it!=controllerList.end();it++)
-    LOG0("Paired Controller: %s %s  LTPK: %s\n",char2String((*it).ID,hap_controller_IDBYTES).c_str(),(*it).admin?"  (admin)":"(regular)",hex2String((*it).LTPK,crypto_sign_PUBLICKEYBYTES).c_str());
+    LOG0("Paired Controller ID: %s %s  LTPK: %s\n",char2String((*it).ID,hap_controller_IDBYTES).c_str(),(*it).admin?"  (admin)":"(regular)",hex2String((*it).LTPK,crypto_sign_PUBLICKEYBYTES).c_str());
 }
 
 //////////////////////////////////////

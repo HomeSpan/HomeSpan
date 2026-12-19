@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2022 Gregg E. Berman
+ *  Copyright (c) 2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -213,7 +213,7 @@ void setup() {
  
   homeSpan.begin(Category::Lighting,"Pixel LEDS");
 
-  SPAN_ACCESSORY();                                             // create Bridge (note this sketch uses the SPAN_ACCESSORY() macro, introduced in v1.5.1 --- see the HomeSpan API Reference for details on this convenience macro)
+  SPAN_ACCESSORY("Pixel Bridge");                               // create Bridge
 
   SPAN_ACCESSORY("Neo RGB");
     new NeoPixel_RGB(NEOPIXEL_RGB_PIN,8);                       // create 8-LED NeoPixel RGB Strand with full color control
