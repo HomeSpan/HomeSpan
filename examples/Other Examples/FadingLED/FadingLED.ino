@@ -1,7 +1,7 @@
 /*********************************************************************************
  *  MIT License
  *  
- *  Copyright (c) 2020-2023 Gregg E. Berman
+ *  Copyright (c) 2020-2026 Gregg E. Berman
  *  
  *  https://github.com/HomeSpan/HomeSpan
  *  
@@ -58,7 +58,7 @@ struct FadingLED : Service::LightBulb {
     
   }
 
-  boolean update(){
+  boolean update() override {
     
     ledPin->fade(power->getNewVal()*level->getNewVal(),2000,LedPin::PROPORTIONAL);      // use fade() to set new level; timing=2 seconds, proportional scale
     while(ledPin->fadeStatus()==LedPin::FADING);                                        // wait until fading is completed
@@ -73,7 +73,7 @@ struct FadingLED : Service::LightBulb {
     // Unlike above, we will NOT wait for the fading to complete, but will return immediately
     
     if(ledPin->fade(100-(power->getVal())*100,2000,LedPin::PROPORTIONAL)!=0)            // use fade to either turn fully on or fully off; check return status to see if call was successful
-      Serial.printf("Button Press Ignored\n");
+      LOG0("Button Press Ignored\n");
   }
 
   void loop() override {
@@ -94,12 +94,9 @@ void setup() {
   
   Serial.begin(115200);
 
-  homeSpan.begin(Category::Lighting,"Fading LED");
+  homeSpan.begin(Category::Lighting,"HomeSpan LED");
 
-  new SpanAccessory();  
-    new Service::AccessoryInformation();
-      new Characteristic::Identify(); 
-    
+  SPAN_ACCESSORY("Fading LED");    
     new FadingLED(26,4);             // first argument is LED Pin, second argument is PushButton Pin
  
 }
