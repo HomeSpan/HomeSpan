@@ -10,7 +10,7 @@ HomeSpan provides a microcontroller-focused implementation of Apple's HomeKit Ac
 |---|:---:|:---:|
 |Current HomeSpan Production Release | **2.1.9** | - |
 | Supported Chips | **ESP32, S2, S3, C3, C5, and C6** | [^8266] |
-| Minimum Required [Arduino-ESP32 Core](https://github.com/espressif/arduino-esp32) | **3.3.0** | [^fail] |
+| Minimum Required [Arduino-ESP32 Core](https://github.com/espressif/arduino-esp32) | **3.3.9** | [^fail] |
 | Latest Core fully tested with HomeSpan | **4.0.0** | [^tested] |
 | Minimum Flash Partition Size | **1.9MB** | - |
 | Recommended Partition Scheme | **Minimal SPIFFS (1.9MB APP with OTA)** | [^partition] |
@@ -102,6 +102,9 @@ HomeSpan provides a microcontroller-focused implementation of Apple's HomeKit Ac
   * replaced all calls to the generic SHA512 and SHA256 hash functions in the Mbed TLS library (included in the IDF) with equivalent functions in the Sodium library as a result of IDF 6 moving from Mbed TLS version 3.x to version 4.x, which no longer provides access to generic hash functions 
   * minor updates to the RFControl, PWM, Pixel, and Touch Sensor code to account for fields of key structures and key macros that Espressif deleted in IDF 6
     * note: the deletion of the `SOC_TOUCH_SENSOR_NUM` macro in IDF 6 breaks the Arduino-ESP32 4.0.0 Touch Sensor Code.  Others have already noticed this issue and a PR to address has been posted (https://github.com/espressif/arduino-esp32/pull/13182)
+   
+* ❗**Update to Minimum Core Version**
+  * Note that HomeSpan 2.1.9 requires Arduino-ESP32 Core 3.3.9 or later
               
 See [Releases](https://github.com/HomeSpan/HomeSpan/releases) for details on all changes and bug fixes included in this update.
 
