@@ -11,7 +11,7 @@ HomeSpan provides a microcontroller-focused implementation of Apple's HomeKit Ac
 |Current HomeSpan Production Release | **2.1.9** | - |
 | Supported Chips | **ESP32, S2, S3, C3, C5, and C6** | [^8266] |
 | Minimum Required [Arduino-ESP32 Core](https://github.com/espressif/arduino-esp32) | **3.3.0** | [^fail] |
-| Latest Core fully tested with HomeSpan | **3.3.10** | [^tested] |
+| Latest Core fully tested with HomeSpan | **4.0.0** | [^tested] |
 | Minimum Flash Partition Size | **1.9MB** | - |
 | Recommended Partition Scheme | **Minimal SPIFFS (1.9MB APP with OTA)** | [^partition] |
 | HomeKit Hub | **HomePod or Apple TV** | [^homehub] |
@@ -91,6 +91,17 @@ HomeSpan provides a microcontroller-focused implementation of Apple's HomeKit Ac
   * allows capture of objects using the `this` pointer, and subsequent reference to object members
   * example: `new SpanUserCommand('N',"<name> - rename NeoPixel",[this](const char *buf){cfgName.setString(buf+1);});`
   * see [API Reference](docs/Reference.md) for details
+
+### Conformance Updates
+
+* **Reviewed, tested, and updated EVERY example on the Tutorials page to ensure conformance with significant HomeKit changes in iOS 27. Notable changes include:**
+  * the Home App now assumes that the first Accessory in any multi-Accessory sketch is a Bridge Accessory, which means all multi-Accessory sketches must be configured as a Bridge.  HomeSpan has been updated to throw a warning if a sketch contains more than one Accessory but is not configured as a Bridge
+  * the Home App no longer creates any default names for Accessory Tiles, and no longer copies the device name specified as the second argument in `homeSpan.begin()` as the name of the first Accessory.  This greatly simplifies Accessory naming but requires every Accessory to include the `Name()` Characteristic in its `AccessoryInformation()` Service
+
+* **Addressed breaking changes in the Arduino-ESP32 Core 4.0.0 stemming from corresponding breaks in the migration from IDF 5.x to IDF 6.x**
+  * replaced all calls to the generic SHA512 and SHA256 hash functions in the Mbed TLS library (included in the IDF) with equivalent functions in the Sodium library as a result of IDF 6 moving from Mbed TLS version 3.x to version 4.x, which no longer provides access to generic hash functions 
+  * minor updates to the RFControl, PWM, Pixel, and Touch Sensor code to account for fields of key structures and key macros that Espressif deleted in IDF 6
+    * note: the deletion of the `SOC_TOUCH_SENSOR_NUM` macro in IDF 6 breaks the Arduino-ESP32 4.0.0 Touch Sensor Code.  Others have already noticed this issue and a PR to address has been posted (https://github.com/espressif/arduino-esp32/pull/13182)
               
 See [Releases](https://github.com/HomeSpan/HomeSpan/releases) for details on all changes and bug fixes included in this update.
 
