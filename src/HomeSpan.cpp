@@ -3007,9 +3007,9 @@ void SpanOTA::progress(uint32_t progress, uint32_t total){
   if(safeLoad && progress==total && ArduinoOTA.getCommand() == U_FLASH){
     SpanPartition newSpanPartition;   
     esp_partition_read(esp_ota_get_next_update_partition(NULL), sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t) + sizeof(esp_app_desc_t), &newSpanPartition, sizeof(newSpanPartition));
-    LOG0("Checking for HomeSpan Magic Cookie: %s..",spanPartition.magicCookie);
+    LOG0("Checking for HomeSpan Magic Cookie: %s...",spanPartition.magicCookie);
     if(strcmp(newSpanPartition.magicCookie,spanPartition.magicCookie)){
-      LOG0("  *** NOT FOUND!  ABORTING\n");
+      homeSpan.addWebLog(true,"OTA Magic Cookie Not Found!");
       Update.abort();
     }
   }
@@ -3018,12 +3018,27 @@ void SpanOTA::progress(uint32_t progress, uint32_t total){
 ///////////////////////////////
 
 void SpanOTA::error(ota_error_t err){
-  LOG0("*** OTA Error[%u]: ", err);
-  if (err == OTA_AUTH_ERROR) LOG0("Auth Failed\n\n");
-    else if (err == OTA_BEGIN_ERROR) LOG0("Begin Failed\n\n");
-    else if (err == OTA_CONNECT_ERROR) LOG0("Connect Failed\n\n");
-    else if (err == OTA_RECEIVE_ERROR) LOG0("Receive Failed\n\n");
-    else if (err == OTA_END_ERROR) LOG0("End Failed\n\n");
+
+  switch(err){
+  case OTA_AUTH_ERROR:
+    homeSpan.addWebLog(true,"OTA Error[%u]: Authorization Failed",err);
+    break;
+  case OTA_BEGIN_ERROR:
+    homeSpan.addWebLog(true,"OTA Error[%u]: Begin Failed",err);
+    break;
+  case OTA_CONNECT_ERROR:
+    homeSpan.addWebLog(true,"OTA Error[%u]: Connect Failed",err);
+    break;
+  case OTA_RECEIVE_ERROR:
+    homeSpan.addWebLog(true,"OTA Error[%u]: Receive Failed",err);
+    break;
+  case OTA_END_ERROR:
+    homeSpan.addWebLog(true,"OTA Error[%u]: End Failed",err);
+    break;
+  default:
+    homeSpan.addWebLog(true,"OTA Error[%u]: Unknown Error",err);
+  }
+  homeSpan.resetStatus();
 }
 
 ///////////////////////////////
