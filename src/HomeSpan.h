@@ -919,7 +919,10 @@ class SpanUserCommand {
   public:
 
   SpanUserCommand(char c, const char *s, std::function<void(const char *)>);  
-  SpanUserCommand(char c, const char *s, void (*f)(const char *, void *), void *arg);  
+  SpanUserCommand(char c, const char *s, void (*f)(const char *, void *), void *arg);
+
+  void *operator new(size_t size){return(HS_MALLOC(size));}                                   // override new operator to use PSRAM when available
+  void operator delete(void *p){free(p);}
 };
 
 ///////////////////////////////
