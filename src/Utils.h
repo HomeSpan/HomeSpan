@@ -245,4 +245,48 @@ class hsWatchdogTimer {
   uint16_t getSeconds();
 };
 
+////////////////////////////////
+//         HS_Timer           //
+////////////////////////////////
+
+class HS_Alarm {
+  boolean enabled=false;
+  uint32_t startTime=0;
+  uint32_t delayTime=0;
+
+  public:
+
+  HS_Alarm() = default;
+
+  void set(uint32_t dTime){
+    if(dTime>0){
+      startTime=millis();
+      delayTime=dTime;
+      enabled=true;
+    } else {
+      enabled=false;
+    }
+  }
+
+  void reset(){
+    set(delayTime);
+  }
+
+  boolean expired(){
+    if(enabled && millis()-startTime>delayTime){
+      enabled=false;
+      return true;
+    }
+    return false;
+  }
+
+  explicit operator bool(){
+    return(expired());
+  }
+
+  HS_Alarm& operator=(uint32_t dTime){
+      set(dTime);
+      return *this;
+  }
+};
 

@@ -114,7 +114,7 @@ void Span::init(){
   networkEventQueue=xQueueCreate(10,sizeof(arduino_event_t));             // queue to transmit network events
   
   Network.onEvent([](arduino_event_t *event){xQueueSend(homeSpan.networkEventQueue, event, (TickType_t) 0);});
-  Network.onEvent([](arduino_event_id_t event){homeSpan.useEthernet();},arduino_event_id_t::ARDUINO_EVENT_ETH_START);   
+  Network.onEvent([](arduino_event_id_t event){homeSpan.useEthernet();},arduino_event_id_t::ARDUINO_EVENT_ETH_START);
 }
 
 ///////////////////////////////
@@ -222,6 +222,14 @@ void Span::pollTask() {
     isInitialized=true;    
     
   } // isInitialized
+
+  if(ethernetEnabled && ethernetAlarm){
+    addWebLog(true,"Ethernet Timed Out");
+    if(ETH.started())                         // if ETH interface has been started, stop it first, and allow the event handler to set ethernetEnabled to false once stopped
+      ETH.end();
+    else                                      // else if interface has not been started, simply set ethernetEnabled to false so WiFi can take over
+      ethernetEnabled=false;
+  }
 
   if(!ethernetEnabled && strlen(network.wifiData.ssid) && !(connected%2) && millis()>alarmConnect){
     if(verboseWifiReconnect)
@@ -498,6 +506,7 @@ void Span::networkCallback(const arduino_event_t &event){
           connectionCallback((connected+1)/2);
         resetStatus();     
       }
+      ethernetAlarm=0;
     break;
 
     case ARDUINO_EVENT_ETH_DISCONNECTED:
@@ -506,6 +515,12 @@ void Span::networkCallback(const arduino_event_t &event){
         addWebLog(true,"*** Ethernet Connection Lost!");
         resetStatus();     
       }
+      ethernetAlarm.reset();
+    break;
+
+    case ARDUINO_EVENT_ETH_STOP:
+      addWebLog(true,"Ethernet Interface Disabled");
+      ethernetEnabled=false;
     break;
                 
     default:
@@ -3019,25 +3034,29 @@ void SpanOTA::progress(uint32_t progress, uint32_t total){
 
 void SpanOTA::error(ota_error_t err){
 
+  const char *message;
+
   switch(err){
-  case OTA_AUTH_ERROR:
-    homeSpan.addWebLog(true,"OTA Error[%u]: Authorization Failed",err);
-    break;
-  case OTA_BEGIN_ERROR:
-    homeSpan.addWebLog(true,"OTA Error[%u]: Begin Failed",err);
-    break;
-  case OTA_CONNECT_ERROR:
-    homeSpan.addWebLog(true,"OTA Error[%u]: Connect Failed",err);
-    break;
-  case OTA_RECEIVE_ERROR:
-    homeSpan.addWebLog(true,"OTA Error[%u]: Receive Failed",err);
-    break;
-  case OTA_END_ERROR:
-    homeSpan.addWebLog(true,"OTA Error[%u]: End Failed",err);
-    break;
-  default:
-    homeSpan.addWebLog(true,"OTA Error[%u]: Unknown Error",err);
+    case OTA_AUTH_ERROR:
+      message="Authorization Failed";
+      break;
+    case OTA_BEGIN_ERROR:
+      message="Begin Failed";
+      break;
+    case OTA_CONNECT_ERROR:
+      message="Connect Failed";
+      break;
+    case OTA_RECEIVE_ERROR:
+      message="Receive Failed";
+      break;
+    case OTA_END_ERROR:
+      message="End Failed";
+      break;
+    default:
+      message="Unknown Error";
   }
+
+  homeSpan.addWebLog(true,"OTA Error[%u]: %s",err,message);
   homeSpan.resetStatus();
 }
 
