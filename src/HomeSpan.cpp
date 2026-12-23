@@ -39,14 +39,6 @@
 #include <esp_app_format.h>
 #include <esp_flash.h>
 
-#if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 3, 2)
-  #include <SHA2Builder.h>
-  typedef SHA256Builder hsOtaHash_t;
-#else
-  #include <MD5Builder.h>
-  typedef MD5Builder hsOtaHash_t;
-#endif
-
 #include "HomeSpan.h"
 #include "HAP.h"
 #include <mutex>
@@ -2955,31 +2947,24 @@ int SpanOTA::init(boolean _auth, boolean _safeLoad, const char *pwd){
 
 int SpanOTA::setPassword(const char *pwd){
 
-#ifdef SHA2Builder_h
-  const int hashSize=64;
-#else
-  const int hashSize=32;
-#endif
-
   int x=0, y=0;
   sscanf(pwd,"0%*1[xX]%*[0-9A-Fa-f]%n%*c%n",&x,&y);
 
-  if(x==hashSize+2 && y==0){
-    for(int i=0;i<=hashSize;i++)
+  if(x==66 && y==0){                                  // if pwd is of form "0x" followed by exactly 64 hex characters, treat as 32-byte SHA-256 Hash
+    for(int i=0;i<=64;i++)                            // copy all characters except initial "0x", including null-terminator
       homeSpan.spanOTA.otaPwd[i]=tolower(pwd[i+2]);
     return(0);
   }
 
   if(strlen(pwd)<1 || strlen(pwd)>32){
-    LOG0("\n*** WARNING: Cannot change OTA password to '%s'. Password length must be between 1 and 32 characters, or a valid %s hash.\n\n",pwd,hashSize==32?"MD5":"SHA256");
+    LOG0("\n*** WARNING: Cannot change OTA password to '%s'. Password length must be between 1 and 32 characters, or a valid SHA-256 hash.\n\n",pwd);
     return(-1);
   }
 
-  hsOtaHash_t otaPwdHash;
-  otaPwdHash.begin();
-  otaPwdHash.add(pwd);
-  otaPwdHash.calculate();
-  otaPwdHash.getChars(homeSpan.spanOTA.otaPwd);  
+  TempBuffer<uint8_t> tHash(32);           // temporary buffer for storing SHA-256 results
+
+  crypto_hash_sha256(tHash,(const unsigned char *)pwd,strlen(pwd));
+  sodium_bin2hex(homeSpan.spanOTA.otaPwd,65,tHash,32);
   return(0);
 }
 
