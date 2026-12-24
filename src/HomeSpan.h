@@ -294,7 +294,7 @@ class Span{
   uint8_t rebootCount=0;                        // counts number of times device was rebooted (used in optional Reboot callback)
   uint32_t rebootCallbackTime;                  // length of time to wait (in milliseconds) before calling optional Reboot callback
   boolean ethernetEnabled=false;                // flag to indicate whether Ethernet is being used instead of WiFi
-  HS_Alarm ethernetAlarm;                       // alarm for Ethernet timeout
+  HS_Alarm ethernetAlarm;                       // alarm to trigger Ethernet timeout
   boolean initialPollingCompleted=false;        // flag to indicate whether polling task has initially completed
   boolean forceConfigIncrement=false;           // flag to indicate whether configuration number (MDNS C# value) should be incremented even if database config has not changed
   char *compileTime=NULL;                       // optional compile time string --- can be set with call to setCompileTime()
@@ -308,9 +308,9 @@ class Span{
   nvs_handle srpNVS;                            // handle for non-volatile storage of SRP data
   nvs_handle hapNVS;                            // handle for non-volatile-storage of HAP data
 
-  int connected=0;                              // WiFi connection status (increments upon each connect and disconnect)
+  int connected=0;                              // network (either WiFi or Ethernet) connection status (increments upon each connect and disconnect)
   HS_ExpCounter wifiTimeCounter;                // exponentially-increasing wait time counter between WiFi connection attempts
-  unsigned long alarmConnect=0;                 // time after which WiFi connection attempt should be tried again
+  HS_Alarm wifiAlarm{0};                        // alarm to trigger WiFi connection attempt - set to zero millis and enable
 
   static constexpr char delims[]="\"{[:,]}"; 
   static const uint8_t DELIM = 0xF5;
@@ -318,10 +318,10 @@ class Span{
   
   void (*wifiBegin)(const char *s, const char *p)=[](const char *s, const char *p){WiFi.begin(s,p);};     // default call to WiFi.begin()
  
+  HS_Alarm rescanAlarm;                         // alarm to trigger WiFi recan
   uint32_t rescanInitialTime=0;
   uint32_t rescanPeriodicTime=0;
   int rescanThreshold;
-  HS_Alarm rescanAlarm;
   enum {RESCAN_IDLE, RESCAN_PENDING, RESCAN_RUNNING} rescanStatus=RESCAN_IDLE;
   unordered_map<string, string> bssidNames;
   

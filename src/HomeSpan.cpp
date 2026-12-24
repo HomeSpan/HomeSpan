@@ -223,11 +223,11 @@ void Span::pollTask() {
       ethernetEnabled=false;
   }
 
-  if(!ethernetEnabled && strlen(network.wifiData.ssid) && !(connected%2) && millis()>alarmConnect){
+  if(!ethernetEnabled && strlen(network.wifiData.ssid) && !(connected%2) && wifiAlarm){
     if(verboseWifiReconnect)
       addWebLog(true,"Trying to connect to %s.  Waiting %ld sec...",network.wifiData.ssid,wifiTimeCounter/1000);
     
-    alarmConnect=millis()+(wifiTimeCounter++);
+    wifiAlarm=wifiTimeCounter++;
     wifiBegin(network.wifiData.ssid,network.wifiData.pwd);
   }
 
@@ -422,8 +422,8 @@ void Span::networkCallback(const arduino_event_t &event){
         connected++;
         addWebLog(true,"*** WiFi Connection Lost!");
         wifiTimeCounter.reset();
-        alarmConnect=millis();
-        if(rescanInitialTime>0){
+        wifiAlarm=0;
+        if(rescanInitialTime>0){                      // Why is this here?
           rescanAlarm=rescanInitialTime;
           rescanStatus=RESCAN_PENDING;
         }
@@ -498,7 +498,7 @@ void Span::networkCallback(const arduino_event_t &event){
           connectionCallback((connected+1)/2);
         resetStatus();     
       }
-      ethernetAlarm=0;
+      ethernetAlarm.stop();
     break;
 
     case ARDUINO_EVENT_ETH_DISCONNECTED:

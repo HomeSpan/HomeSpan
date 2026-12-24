@@ -250,41 +250,47 @@ class hsWatchdogTimer {
 ////////////////////////////////
 
 class HS_Alarm {
-  boolean enabled=false;
-  uint32_t startTime=0;
-  uint32_t delayTime=0;
+  boolean enabled;
+  uint32_t delayTime;
+  uint32_t startTime;
 
   public:
 
-  HS_Alarm() = default;
-
-  void set(uint32_t dTime){
-    if(dTime>0){
-      startTime=millis();
-      delayTime=dTime;
-      enabled=true;
-    } else {
-      enabled=false;
-    }
+  HS_Alarm(){                                         // default constructor - Alarm is set to zero millis, but not enabled
+    set(0,false);
   }
 
-  void reset(){
+  HS_Alarm(uint32_t dTime, boolean enable=true){      // preset constructor - Alarm is set to `dTime` and enabled, with option to not enable
+    set(dTime,enable);
+  }
+
+  void set(uint32_t dTime, boolean enable=true){      // set: Alarm is set to `dTime` and enabled, with option to not enable
+    delayTime=dTime;
+    enabled=enable;
+    startTime=millis();
+  }
+
+  void reset(){                                       // reset: Alarm is set to last-saved `dTime` and enabled
     set(delayTime);
   }
 
-  boolean expired(){
-    if(enabled && millis()-startTime>delayTime){
+  void stop(){                                        // stop: Alarm is disabled
+    enabled=false;
+  }
+
+  boolean expired(){                                  // returns true is Alarm is expired, else returns false
+    if(enabled && millis()-startTime>=delayTime){
       enabled=false;
       return true;
     }
     return false;
   }
 
-  explicit operator bool(){
-    return(expired());
+  explicit operator bool(){                           // overload of bool: return expired()
+    return expired();
   }
 
-  HS_Alarm& operator=(uint32_t dTime){
+  HS_Alarm& operator=(uint32_t dTime){                // overload of uint32: Alarm is set to `dTime` and enabled
       set(dTime);
       return *this;
   }
