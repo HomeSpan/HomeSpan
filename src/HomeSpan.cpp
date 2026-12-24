@@ -231,7 +231,7 @@ void Span::pollTask() {
     wifiBegin(network.wifiData.ssid,network.wifiData.pwd);
   }
 
-  if(rescanStatus==RESCAN_PENDING && millis()>rescanAlarm){
+  if(rescanStatus==RESCAN_PENDING && rescanAlarm){
     rescanStatus=RESCAN_RUNNING;
     LOG2("Rescanning %s for potentially better BSSID...\n",network.wifiData.ssid);
     WiFi.scanDelete();
@@ -424,7 +424,7 @@ void Span::networkCallback(const arduino_event_t &event){
         wifiTimeCounter.reset();
         alarmConnect=millis();
         if(rescanInitialTime>0){
-          rescanAlarm=millis()+rescanInitialTime;
+          rescanAlarm=rescanInitialTime;
           rescanStatus=RESCAN_PENDING;
         }
         resetStatus();
@@ -450,7 +450,7 @@ void Span::networkCallback(const arduino_event_t &event){
         if(connectionCallback)
           connectionCallback((connected+1)/2);
         if(rescanInitialTime>0){
-          rescanAlarm=millis()+rescanInitialTime;
+          rescanAlarm=rescanInitialTime;
           rescanStatus=RESCAN_PENDING;
         }
         resetStatus();
@@ -467,7 +467,7 @@ void Span::networkCallback(const arduino_event_t &event){
         } else {
           LOG2("Rescan completed.  No stronger signals found.\n");
           if(rescanPeriodicTime>0){
-            rescanAlarm=millis()+rescanPeriodicTime;
+            rescanAlarm=rescanPeriodicTime;
             rescanStatus=RESCAN_PENDING;
           } else {
             rescanStatus=RESCAN_IDLE;            

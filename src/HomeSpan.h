@@ -321,7 +321,7 @@ class Span{
   uint32_t rescanInitialTime=0;
   uint32_t rescanPeriodicTime=0;
   int rescanThreshold;
-  unsigned long rescanAlarm;
+  HS_Alarm rescanAlarm;
   enum {RESCAN_IDLE, RESCAN_PENDING, RESCAN_RUNNING} rescanStatus=RESCAN_IDLE;
   unordered_map<string, string> bssidNames;
   
