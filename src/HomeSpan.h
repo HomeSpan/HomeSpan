@@ -294,7 +294,7 @@ class Span{
   uint8_t rebootCount=0;                        // counts number of times device was rebooted (used in optional Reboot callback)
   uint32_t rebootCallbackTime;                  // length of time to wait (in milliseconds) before calling optional Reboot callback
   boolean ethernetEnabled=false;                // flag to indicate whether Ethernet is being used instead of WiFi
-  HS_Alarm ethernetAlarm;                       // alarm to trigger Ethernet timeout
+  HS_Alarm *ethernetAlarm=NULL;                 // optional alarm to trigger Ethernet timeout
   boolean initialPollingCompleted=false;        // flag to indicate whether polling task has initially completed
   boolean forceConfigIncrement=false;           // flag to indicate whether configuration number (MDNS C# value) should be incremented even if database config has not changed
   char *compileTime=NULL;                       // optional compile time string --- can be set with call to setCompileTime()
@@ -310,7 +310,7 @@ class Span{
 
   int connected=0;                              // network (either WiFi or Ethernet) connection status (increments upon each connect and disconnect)
   HS_ExpCounter wifiTimeCounter;                // exponentially-increasing wait time counter between WiFi connection attempts
-  HS_Alarm wifiAlarm{0};                        // alarm to trigger WiFi connection attempt - set to zero millis and enable
+  HS_Alarm wifiAlarm{0};                        // alarm to trigger WiFi connection attempt - set to zero millis and start
 
   static constexpr char delims[]="\"{[:,]}"; 
   static const uint8_t DELIM = 0xF5;
@@ -318,7 +318,7 @@ class Span{
   
   void (*wifiBegin)(const char *s, const char *p)=[](const char *s, const char *p){WiFi.begin(s,p);};     // default call to WiFi.begin()
  
-  HS_Alarm rescanAlarm;                         // alarm to trigger WiFi recan
+  HS_Alarm *rescanAlarm=NULL;                   // optional alarm to trigger WiFi rescan
   uint32_t rescanInitialTime=0;
   uint32_t rescanPeriodicTime=0;
   int rescanThreshold;
@@ -472,8 +472,12 @@ class Span{
   Span& setPollingCallback(void (*f)()){pollingCallback=f;return(*this);}                // sets an optional user-defined function to call upon INITIAL completion of the polling task (only called once)
   Span& useEthernet(){ethernetEnabled=true;return(*this);}                               // force use of Ethernet instead of WiFi, even if ETH not called or Ethernet card not detected
   boolean usingEthernet(){return(ethernetEnabled);}                                      // returns true if Ethernet is being used, else false if WiFi is being used
-  void setEthernetTimeout(uint32_t ncTime){ethernetAlarm=ncTime;}                        // if Ethernet interface is started, but no connection for ncTime (msec), interface is disabled and HomeSpan switches to WiFi
   Span& forceNewConfigNumber(){forceConfigIncrement=true;return(*this);}                 // force configuration increment when updateDatabase() is called even if database has not changed 
+
+  Span& setEthernetTimeout(uint16_t nSec){                                               // sets optional Ethernet Timeout (seconds); if triggered Ethernet interface is disabled and HomeSpan switches to WiFi
+    ethernetAlarm=new HS_Alarm(nSec*1000);
+    return(*this);
+  }
 
   Span& setGetCharacteristicsCallback(void (*f)(const char *)){getCharacteristicsCallback=f;return(*this);}                    // sets an optional callback called whenever HomeKit sends a getCharacteristics request
   Span& setHostNameSuffix(const char *suffix){asprintf(&hostNameSuffix,"%s",suffix);return(*this);}                            // sets the hostName suffix to be used instead of the 6-byte AccessoryID
@@ -516,10 +520,13 @@ class Span{
 
   Span& setTimeServerTimeout(uint32_t tSec){webLog.waitTime=tSec*1000;return(*this);}    // sets wait time (in seconds) for optional web log time server to connect
   
-  Span& enableWiFiRescan(uint32_t iTime=1, uint32_t pTime=0, int thresh=3){              // enables periodic WiFi rescan to search for stronger BSSID
-    rescanInitialTime=iTime*60000;
-    rescanPeriodicTime=pTime*60000;
-    rescanThreshold=thresh;
+  Span& enableWiFiRescan(uint16_t iTime=1, uint16_t pTime=0, int thresh=3){              // enables periodic WiFi rescan to search for stronger BSSID
+    if(iTime>0){
+      rescanAlarm=new HS_Alarm();
+      rescanInitialTime=iTime*60000;
+      rescanPeriodicTime=pTime*60000;
+      rescanThreshold=thresh;
+    }
     return(*this);
   }
 

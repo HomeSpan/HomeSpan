@@ -215,7 +215,7 @@ void Span::pollTask() {
     
   } // isInitialized
 
-  if(ethernetEnabled && ethernetAlarm){
+  if(ethernetEnabled && ethernetAlarm && ethernetAlarm->expired()){
     addWebLog(true,"Ethernet Timed Out");
     if(ETH.started())                         // if ETH interface has been started, stop it first, and allow the event handler to set ethernetEnabled to false once stopped
       ETH.end();
@@ -223,15 +223,15 @@ void Span::pollTask() {
       ethernetEnabled=false;
   }
 
-  if(!ethernetEnabled && strlen(network.wifiData.ssid) && !(connected%2) && wifiAlarm){
+  if(!ethernetEnabled && strlen(network.wifiData.ssid) && !(connected%2) && wifiAlarm.expired()){
     if(verboseWifiReconnect)
       addWebLog(true,"Trying to connect to %s.  Waiting %ld sec...",network.wifiData.ssid,wifiTimeCounter/1000);
     
-    wifiAlarm=wifiTimeCounter++;
+    wifiAlarm.start(wifiTimeCounter++);
     wifiBegin(network.wifiData.ssid,network.wifiData.pwd);
   }
 
-  if(rescanStatus==RESCAN_PENDING && rescanAlarm){
+  if(rescanStatus==RESCAN_PENDING && rescanAlarm->expired()){
     rescanStatus=RESCAN_RUNNING;
     LOG2("Rescanning %s for potentially better BSSID...\n",network.wifiData.ssid);
     WiFi.scanDelete();
@@ -344,11 +344,12 @@ void Span::commandMode(){
   int mode=1;
   boolean done=false;
   setStatus(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode));
-  unsigned long alarmTime=millis()+comModeLife;
+
+  HS_Alarm commandModeAlarm(comModeLife);
 
   while(!done){
-    if(millis()>alarmTime){
-      LOG0("*** Command Mode: Timed Out (%ld seconds)",comModeLife/1000);
+    if(commandModeAlarm.expired()){
+      LOG0("*** Command Mode: Timed Out (%ld seconds)\n",comModeLife/1000);
       mode=1;
       done=true;
     } else
@@ -423,10 +424,6 @@ void Span::networkCallback(const arduino_event_t &event){
         addWebLog(true,"*** WiFi Connection Lost!");
         wifiTimeCounter.reset();
         wifiAlarm=0;
-        if(rescanInitialTime>0){                      // Why is this here?
-          rescanAlarm=rescanInitialTime;
-          rescanStatus=RESCAN_PENDING;
-        }
         resetStatus();
       }
     break;
@@ -450,7 +447,7 @@ void Span::networkCallback(const arduino_event_t &event){
         if(connectionCallback)
           connectionCallback((connected+1)/2);
         if(rescanInitialTime>0){
-          rescanAlarm=rescanInitialTime;
+          rescanAlarm->start(rescanInitialTime);
           rescanStatus=RESCAN_PENDING;
         }
         resetStatus();
@@ -467,7 +464,7 @@ void Span::networkCallback(const arduino_event_t &event){
         } else {
           LOG2("Rescan completed.  No stronger signals found.\n");
           if(rescanPeriodicTime>0){
-            rescanAlarm=rescanPeriodicTime;
+            rescanAlarm->start(rescanPeriodicTime);
             rescanStatus=RESCAN_PENDING;
           } else {
             rescanStatus=RESCAN_IDLE;            
@@ -498,7 +495,7 @@ void Span::networkCallback(const arduino_event_t &event){
           connectionCallback((connected+1)/2);
         resetStatus();     
       }
-      ethernetAlarm.stop();
+      if(ethernetAlarm) ethernetAlarm->stop();
     break;
 
     case ARDUINO_EVENT_ETH_DISCONNECTED:
@@ -507,7 +504,7 @@ void Span::networkCallback(const arduino_event_t &event){
         addWebLog(true,"*** Ethernet Connection Lost!");
         resetStatus();     
       }
-      ethernetAlarm.reset();
+      if(ethernetAlarm) ethernetAlarm->start();
     break;
 
     case ARDUINO_EVENT_ETH_STOP:
