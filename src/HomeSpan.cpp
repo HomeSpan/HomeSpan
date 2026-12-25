@@ -399,10 +399,10 @@ void Span::commandMode(){
 
 //////////////////////////////////////
 
-Span& Span::setConnectionTimes(uint32_t minTime, uint32_t maxTime, uint8_t nSteps){
+Span& Span::setConnectionTimes(uint16_t minTime, uint16_t maxTime, uint8_t nSteps){
   
   if(minTime==0 || maxTime==0 || nSteps==0)
-    LOG0("\n*** WARNING!  Call to setConnectionTimes(%ld,%ld,%d) ignored: illegal parameters\n",minTime,maxTime,nSteps);
+    LOG0("\n*** WARNING!  Call to setConnectionTimes(%d,%d,%d) ignored: illegal parameters\n",minTime,maxTime,nSteps);
   else
     wifiTimeCounter.config(minTime*1000,maxTime*1000,nSteps);
   return(*this);
@@ -423,7 +423,7 @@ void Span::networkCallback(const arduino_event_t &event){
         connected++;
         addWebLog(true,"*** WiFi Connection Lost!");
         wifiTimeCounter.reset();
-        wifiAlarm=0;
+        wifiAlarm.start(0);
         resetStatus();
       }
     break;

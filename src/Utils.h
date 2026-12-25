@@ -259,7 +259,7 @@ class HS_Alarm {
 
   HS_Alarm() {}
 
-  HS_Alarm(uint32_t dTime, boolean startAlarm=true){  // preset constructor - alarm is set to `dTime` and optionally started (the default)
+  explicit HS_Alarm(uint32_t dTime, boolean startAlarm=true){  // preset constructor - alarm is set to `dTime` and optionally started (the default)
     delayTime=dTime;
     if(startAlarm)
       start();

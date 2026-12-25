@@ -459,7 +459,7 @@ class Span{
   Span& setApFunction(void (*f)()){apFunction=f;return(*this);}                          // sets an optional user-defined function to call when activating the WiFi Access Point  
   Span& enableAutoStartAP(){autoStartAPEnabled=true;return(*this);}                      // enables auto start-up of Access Point when WiFi Credentials not found
   Span& setWifiCredentials(const char *ssid, const char *pwd);                           // sets WiFi Credentials
-  Span& setConnectionTimes(uint32_t minTime, uint32_t maxTime, uint8_t nSteps);          // sets min/max WiFi connection times (in seconds) and number of steps
+  Span& setConnectionTimes(uint16_t minTime, uint16_t maxTime, uint8_t nSteps);          // sets min/max WiFi connection times (in seconds) and number of steps
   std::pair<HS_STATUS,uint32_t> getStatus();                                             // returns current HomeSpan status and duration
   void resetStatusDuration();                                                            // resets HomeSpan status duration to zero
   Span& setStatusCallback(void (*f)(HS_STATUS status)){statusCallback=f;return(*this);}  // sets an optional user-defined function to call when HomeSpan status changes
