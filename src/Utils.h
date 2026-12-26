@@ -257,18 +257,24 @@ class HS_Alarm {
 
   public:
 
-  HS_Alarm() {}
+  HS_Alarm() {}                                               // default constructor
 
-  explicit HS_Alarm(uint32_t dTime, boolean startAlarm=true){  // preset constructor - alarm is set to `dTime` and optionally started (the default)
-    delayTime=dTime;
-    if(startAlarm)
-      start();
+  explicit HS_Alarm(uint32_t dTime, boolean _start=true){     // preset constructor - alarm is either started with (the default), or set to, `dTime`
+    if(_start)
+      start(dTime);
+    else
+      set(dTime);
   }
 
   void start(uint32_t dTime){                         // alarm is set to `dTime` and started
     delayTime=dTime;
     started=true;
     startTime=millis();
+  }
+
+  void set(uint32_t dTime){                           // alarm is set to `dTime` and stopped
+    delayTime=dTime;
+    started=false;
   }
 
   void start(){                                       // alarm is set to last-saved delay and started
@@ -279,12 +285,21 @@ class HS_Alarm {
     started=false;
   }
 
-  boolean expired(){                                  // returns true is alarm is expired, else returns false
+  boolean expired(){                                  // returns true if alarm is expired, else returns false
     if(started && millis()-startTime>=delayTime){
       started=false;
       return true;
     }
     return false;
+  }
+
+  uint32_t getDelayTime(){                            // returns last-saved delay
+    return delayTime;
+  }
+
+  uint32_t getRemainingTime(){                        // returns zero if alarm is expired or not started, else returns remaining time
+    uint32_t delta=millis()-startTime;
+    return(!started || delta>=delayTime ? 0 : delayTime-delta);
   }
 };
 

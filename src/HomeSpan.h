@@ -294,7 +294,7 @@ class Span{
   uint8_t rebootCount=0;                        // counts number of times device was rebooted (used in optional Reboot callback)
   uint32_t rebootCallbackTime;                  // length of time to wait (in milliseconds) before calling optional Reboot callback
   boolean ethernetEnabled=false;                // flag to indicate whether Ethernet is being used instead of WiFi
-  HS_Alarm *ethernetAlarm=NULL;                 // optional alarm to trigger Ethernet timeout
+  HS_Alarm *ethernetAlarm=NULL;                 // optional alarm to trigger Ethernet Timeout
   boolean initialPollingCompleted=false;        // flag to indicate whether polling task has initially completed
   boolean forceConfigIncrement=false;           // flag to indicate whether configuration number (MDNS C# value) should be incremented even if database config has not changed
   char *compileTime=NULL;                       // optional compile time string --- can be set with call to setCompileTime()
@@ -328,7 +328,7 @@ class Span{
   const char *defaultSetupCode=DEFAULT_SETUP_CODE;            // Setup Code used for pairing
   uint16_t autoOffLED=0;                                      // automatic turn-off duration (in seconds) for Status LED
   int logLevel=DEFAULT_LOG_LEVEL;                             // level for writing out log messages to serial monitor
-  unsigned long comModeLife=DEFAULT_COMMAND_TIMEOUT*1000;     // length of time (in milliseconds) to keep Command Mode alive before resuming normal operations
+  HS_Alarm comModeAlarm{DEFAULT_COMMAND_TIMEOUT*1000,false};  // alarm to trigger Command Mode Timeout
   unsigned long cbComTime=DEFAULT_CB_COMMAND_TIME;            // time (in milliseconds) for Control Button to trigger Command Mode enter/exit
   unsigned long cbResTime=DEFAULT_CB_RESET_TIME;              // time (in milliseconds) for Control Button to trigger Factory Reset
   uint16_t tcpPortNum=DEFAULT_TCP_PORT;                       // port for TCP communications between HomeKit and HomeSpan
@@ -442,10 +442,7 @@ class Span{
   int getStatusPin(){return(statusLED->getPin());}                                       // get Status Pin (returns -1 if undefined)
   void refreshStatusDevice(){if(statusLED)statusLED->refresh();}                         // refreshes state of Status LED
 
-  Span& setApSSID(const char *ssid){network.apSSID=ssid;return(*this);}                  // sets Access Point SSID
-  Span& setApPassword(const char *pwd){network.apPassword=pwd;return(*this);}            // sets Access Point Password
-  Span& setApTimeout(uint16_t nSec){network.lifetime=nSec*1000;return(*this);}           // sets Access Point Timeout (seconds)
-  Span& setCommandTimeout(uint16_t nSec){comModeLife=nSec*1000;return(*this);}           // sets Command Mode Timeout (seconds)
+  Span& setCommandTimeout(uint16_t nSec){comModeAlarm.set(nSec*1000);return(*this);}     // sets Command Mode Timeout (seconds)
   Span& setLogLevel(int level){logLevel=level;return(*this);}                            // sets Log Level for log messages (0=baseline, 1=intermediate, 2=all, -1=disable all serial input/output)
   int getLogLevel(){return(logLevel);}                                                   // get Log Level
   Span& setSerialInputDisable(boolean val){serialInputDisabled=val;return(*this);}       // sets whether serial input is disabled (true) or enabled (false)
@@ -473,6 +470,10 @@ class Span{
   Span& useEthernet(){ethernetEnabled=true;return(*this);}                               // force use of Ethernet instead of WiFi, even if ETH not called or Ethernet card not detected
   boolean usingEthernet(){return(ethernetEnabled);}                                      // returns true if Ethernet is being used, else false if WiFi is being used
   Span& forceNewConfigNumber(){forceConfigIncrement=true;return(*this);}                 // force configuration increment when updateDatabase() is called even if database has not changed 
+
+  Span& setApTimeout(uint16_t nSec){network.apAlarm.set(nSec*1000);return(*this);}       // sets Access Point Timeout (seconds)
+  Span& setApSSID(const char *ssid){network.apSSID=ssid;return(*this);}                  // sets Access Point SSID
+  Span& setApPassword(const char *pwd){network.apPassword=pwd;return(*this);}            // sets Access Point Password
 
   Span& setEthernetTimeout(uint16_t nSec){                                               // sets optional Ethernet Timeout (seconds); if triggered Ethernet interface is disabled and HomeSpan switches to WiFi
     ethernetAlarm=new HS_Alarm(nSec*1000);

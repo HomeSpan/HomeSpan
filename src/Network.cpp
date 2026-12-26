@@ -130,35 +130,18 @@ void Network_HS::apConfigure(){
   dnsServer.start(DNS_PORT, "*", apIP);       // start DNS server that resolves every request to the address of this device
   apServer.begin();
 
-  alarmTimeOut=millis()+lifetime;            // Access Point will shut down when alarmTimeOut is reached
-  apStatus=0;                                // status will be "timed out" unless changed
+  LOG0("\nAccess Point Ready.  Terminating in %ld seconds\n",apAlarm.getDelayTime()/1000);
 
-  LOG0("\nReady.\n");
+  apAlarm.start();                            // Access Point will shut down when timeout is reached
+  apStatus=0;                                 // status will be "timed out" unless changed
 
-  while(1){                                  // loop until we get timed out (which will be accelerated if save/cancel selected)
+  while(!apAlarm.expired()){                   // loop until we get timed out (which will be accelerated if save/cancel selected)
 
     if(homeSpan.controlButton && homeSpan.controlButton->triggered(9999,3000)){
-      LOG0("\n*** Access Point Terminated.  Restarting...\n\n");
+      LOG0("\n*** Access Point: Terminated.  Restarting...\n\n");
       homeSpan.setStatus(HS_AP_TERMINATED);
       homeSpan.controlButton->wait();
       homeSpan.reboot();
-    }
-
-    if(millis()>alarmTimeOut){
-      WiFi.softAPdisconnect(true);           // terminate connections and shut down captive access point
-      delay(100);
-      if(apStatus==1){
-        LOG0("\n*** Access Point: Exiting and Saving Settings\n\n");
-        return;
-      } else {
-        if(apStatus==0)
-          LOG0("\n*** Access Point: Timed Out (%ld seconds).",lifetime/1000);
-        else 
-          LOG0("\n*** Access Point: Configuration Cancelled.");
-        LOG0("  Restarting...\n\n");
-        homeSpan.setStatus(HS_AP_TERMINATED);
-        homeSpan.reboot();
-      }
     }
 
     dnsServer.processNextRequest();
@@ -232,8 +215,22 @@ void Network_HS::apConfigure(){
     } // process Client
 
     homeSpan.resetWatchdog();
-  } // while 1
+  } // AP loop
 
+  WiFi.softAPdisconnect(true);           // terminate connections and shut down captive access point
+  delay(100);
+  if(apStatus==1){
+    LOG0("\n*** Access Point: Exiting and Saving Settings\n\n");
+    return;
+  } else {
+    if(apStatus==0)
+      LOG0("\n*** Access Point: Timed Out (%ld seconds).",apAlarm.getDelayTime()/1000);
+    else 
+      LOG0("\n*** Access Point: Configuration Cancelled.");
+    LOG0("  Restarting...\n\n");
+    homeSpan.setStatus(HS_AP_TERMINATED);
+    homeSpan.reboot();
+  }
 }
 
 ///////////////////////////////
@@ -283,7 +280,7 @@ void Network_HS::processRequest(char *body, char *formData){
 
     if(allowedCode(setupCode)){
       messageBody+= "<p><b>Settings saved!</b></p><p>Restarting HomeSpan.</p><p>Closing window...</p>";
-      alarmTimeOut=millis()+2000;
+      apAlarm.start(2000);
       apStatus=1;
       
     } else {
@@ -295,7 +292,7 @@ void Network_HS::processRequest(char *body, char *formData){
 
   if(!strncmp(body,"GET /cancel ",12)){                                   // GET CANCEL
     messageBody+= "<p><b>Configuration Canceled!</b></p><p>Restarting HomeSpan.</p><p>Closing window...</p>";
-    alarmTimeOut=millis()+2000;
+    apAlarm.start(2000);
     apStatus=-1;
     
   } else
@@ -308,7 +305,7 @@ void Network_HS::processRequest(char *body, char *formData){
       messageHead+= "<meta http-equiv = \"refresh\" content = \"" + String(homeSpan.wifiTimeCounter/1000) + "; url = /wifi-status\" />";
       messageBody+= "<p>Re-initiating connection to:</p><p><b>" + String(wifiData.ssid) + "</b></p>";
       messageBody+= "<p>(waiting " + String((homeSpan.wifiTimeCounter++)/1000) + " seconds to check for response)</p>";
-      messageBody+= "<p>Access Point termination in " + String((alarmTimeOut-millis())/1000) + " seconds.</p>";
+      messageBody+= "<p>Access Point termination in " + String(apAlarm.getRemainingTime()/1000) + " seconds.</p>";
       messageBody+= "<center><button onclick=\"document.location='/hotspot-detect.html'\">Cancel</button></center>";
       WiFi.begin(wifiData.ssid,wifiData.pwd);
       

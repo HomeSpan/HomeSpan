@@ -30,6 +30,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include "Settings.h"
+#include "Utils.h"
 
 const int MAX_SSID=32;                              // max number of characters in WiFi SSID
 const int MAX_PWD=64;                               // max number of characters in WiFi Password
@@ -42,14 +43,13 @@ struct Network_HS {
 
   const char *apSSID=DEFAULT_AP_SSID;                 // Access Point SSID
   const char *apPassword=DEFAULT_AP_PASSWORD;         // Access Point password (does not need to be secret - only used to ensure encrypted WiFi connection)
-  unsigned long lifetime=DEFAULT_AP_TIMEOUT*1000;     // length of time (in milliseconds) to keep Access Point alive before shutting down and restarting
   
   char **ssidList=NULL;
   int numSSID;
 
-  NetworkClient client;                   // client used for HTTP calls
-  unsigned long alarmTimeOut;             // alarm time after which access point is shut down and HomeSpan is re-started
-  int apStatus;                           // tracks access point status (0=timed-out, -1=cancel, 1=save)
+  NetworkClient client;                               // client used for HTTP calls
+  HS_Alarm apAlarm{DEFAULT_AP_TIMEOUT*1000,false};    // alarm time after which access point is shut down and HomeSpan is re-started
+  int apStatus;                                       // tracks access point status (0=timed-out, -1=cancel, 1=save)
 
   struct {
     char ssid[MAX_SSID+1]="";

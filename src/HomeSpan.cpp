@@ -340,16 +340,17 @@ void Span::commandMode(){
     return;
   }
   
-  LOG0("*** COMMAND MODE ***\n\n");
   int mode=1;
   boolean done=false;
+  LOG0("\n*** Command Mode: STARTED\n");
+  LOG0("   \u279f Menu Choice: %s\n",statusString(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode)));
   setStatus(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode));
 
-  HS_Alarm commandModeAlarm(comModeLife);
+  comModeAlarm.start();
 
   while(!done){
-    if(commandModeAlarm.expired()){
-      LOG0("*** Command Mode: Timed Out (%ld seconds)\n",comModeLife/1000);
+    if(comModeAlarm.expired()){
+      LOG0("*** Command Mode: TIMED OUT (%ld seconds).\n",comModeAlarm.getDelayTime()/1000);
       mode=1;
       done=true;
     } else
@@ -358,7 +359,9 @@ void Span::commandMode(){
         mode++;
         if(mode==6)
           mode=1;
+        LOG0("   \u279f Menu Choice: %s\n",statusString(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode)));
         setStatus(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode));
+        comModeAlarm.start();
       } else {
         done=true;
       }
@@ -367,12 +370,14 @@ void Span::commandMode(){
     resetWatchdog();
   } // while
 
+  LOG0("*** Command Mode: %s\n",statusString(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode+5)));
   setStatus(static_cast<HS_STATUS>(HS_ENTERING_CONFIG_MODE+mode+5));
   controlButton->wait();
   
   switch(mode){
 
     case 1:
+      resetStatus();
     break;
 
     case 2:
@@ -391,10 +396,7 @@ void Span::commandMode(){
       processSerialCommand("X");
     break;    
     
-  } // switch
-  
-  LOG0("*** EXITING COMMAND MODE ***\n\n");
-  resetStatus();
+  } // switch  
 }
 
 //////////////////////////////////////
