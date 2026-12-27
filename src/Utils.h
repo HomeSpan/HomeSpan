@@ -104,6 +104,64 @@ class TempBuffer {
 };
 
 ////////////////////////////////
+//         HS_Alarm           //
+////////////////////////////////
+
+class HS_Alarm {
+
+  boolean started=false;
+  uint32_t delayTime=0;
+  uint32_t startTime=0;
+
+  public:
+
+  HS_Alarm() {}                                               // default constructor
+
+  explicit HS_Alarm(uint32_t dTime, boolean _start=true){     // preset constructor - alarm is either started with (the default), or set to, `dTime`
+    if(_start)
+      start(dTime);
+    else
+      set(dTime);
+  }
+
+  void start(uint32_t dTime){                         // alarm is set to `dTime` and started
+    delayTime=dTime;
+    started=true;
+    startTime=millis();
+  }
+
+  void set(uint32_t dTime){                           // alarm is set to `dTime` and stopped
+    delayTime=dTime;
+    started=false;
+  }
+
+  void start(){                                       // alarm is set to last-saved delay and started
+    start(delayTime);
+  }
+
+  void stop(){                                        // alarm is stopped
+    started=false;
+  }
+
+  boolean expired(){                                  // returns true if alarm is expired, else returns false
+    if(started && millis()-startTime>=delayTime){
+      started=false;
+      return true;
+    }
+    return false;
+  }
+
+  uint32_t getDelayTime(){                            // returns last-saved delay
+    return delayTime;
+  }
+
+  uint32_t getRemainingTime(){                        // returns zero if alarm is expired or not started, else returns remaining time
+    uint32_t delta=millis()-startTime;
+    return(!started || delta>=delayTime ? 0 : delayTime-delta);
+  }
+};
+
+////////////////////////////////
 //         PushButton         //
 ////////////////////////////////
 
@@ -112,9 +170,11 @@ class PushButton{
   int status;
   int toggleStatus;
   boolean doubleCheck;
-  uint32_t singleAlarm;
-  uint32_t doubleAlarm;
-  uint32_t longAlarm;
+
+
+  HS_Alarm singlePressAlarm;
+  HS_Alarm doublePressAlarm;
+  HS_Alarm longPressAlarm;
   
 #if SOC_TOUCH_SENSOR_SUPPORTED
   static touch_value_t threshold;
@@ -168,7 +228,7 @@ class PushButton{
 
   boolean triggered(uint16_t singleTime, uint16_t longTime, uint16_t doubleTime=0);
 
-//  Returns true if button has been triggered by an press event based on the following parameters:
+//  Returns true if button has been triggered by any press event based on the following parameters:
 
 //    singleTime:   the minimum time required for the button to be pressed to trigger a Single Press
 //    doubleTime:   the maximum time allowed between button presses to qualify as a Double Press
@@ -243,63 +303,5 @@ class hsWatchdogTimer {
   void disable();
   void reset();
   uint16_t getSeconds();
-};
-
-////////////////////////////////
-//         HS_Timer           //
-////////////////////////////////
-
-class HS_Alarm {
-
-  boolean started=false;
-  uint32_t delayTime=0;
-  uint32_t startTime=0;
-
-  public:
-
-  HS_Alarm() {}                                               // default constructor
-
-  explicit HS_Alarm(uint32_t dTime, boolean _start=true){     // preset constructor - alarm is either started with (the default), or set to, `dTime`
-    if(_start)
-      start(dTime);
-    else
-      set(dTime);
-  }
-
-  void start(uint32_t dTime){                         // alarm is set to `dTime` and started
-    delayTime=dTime;
-    started=true;
-    startTime=millis();
-  }
-
-  void set(uint32_t dTime){                           // alarm is set to `dTime` and stopped
-    delayTime=dTime;
-    started=false;
-  }
-
-  void start(){                                       // alarm is set to last-saved delay and started
-    start(delayTime);
-  }
-
-  void stop(){                                        // alarm is stopped
-    started=false;
-  }
-
-  boolean expired(){                                  // returns true if alarm is expired, else returns false
-    if(started && millis()-startTime>=delayTime){
-      started=false;
-      return true;
-    }
-    return false;
-  }
-
-  uint32_t getDelayTime(){                            // returns last-saved delay
-    return delayTime;
-  }
-
-  uint32_t getRemainingTime(){                        // returns zero if alarm is expired or not started, else returns remaining time
-    uint32_t delta=millis()-startTime;
-    return(!started || delta>=delayTime ? 0 : delayTime-delta);
-  }
 };
 

@@ -962,11 +962,7 @@ class SpanPoint {
   static uint8_t nextChannel();
   
 
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 5, 0)
   static void dataSent(const esp_now_send_info_t *mac, esp_now_send_status_t status) {
-#else
-  static void dataSent(const uint8_t *mac, esp_now_send_status_t status) {
-#endif
     xQueueOverwrite( statusQueue, &status );
   }
   

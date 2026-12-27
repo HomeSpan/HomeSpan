@@ -156,11 +156,7 @@ PushButton::PushButton(int pin, triggerType_t triggerType){
     threshold/=calibCount;
 #if SOC_TOUCH_SENSOR_VERSION==1
     threshold/=2;
-#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 5, 1)
-    LOG0("Touch Sensor at pin=%d used for calibration.  Triggers when sensor reading < %u.\n",pin,threshold);
-#else
     LOG0("Touch Sensor at pin=%d used for calibration.  Triggers when sensor reading < %lu.\n",pin,threshold);
-#endif
 #elif SOC_TOUCH_SENSOR_VERSION==2
     threshold*=2;
     LOG0("Touch Sensor at pin=%d used for calibration.  Triggers when sensor reading > %lu.\n",pin,threshold);
@@ -182,23 +178,21 @@ PushButton::PushButton(int pin, triggerType_t triggerType){
 
 boolean PushButton::triggered(uint16_t singleTime, uint16_t longTime, uint16_t doubleTime){
 
-  unsigned long cTime=millis();
-
   switch(status){
     
     case 0:
-      if(doubleCheck && cTime>doubleAlarm){
+      if(doubleCheck && doublePressAlarm.expired()){
         doubleCheck=false;
         pressType=SINGLE;
         return(true);
       }
       
       if(triggerType(pin)){         // button is "pressed"
-        singleAlarm=cTime+singleTime;
+        singlePressAlarm.start(singleTime);
         if(!doubleCheck){
           status=1;
-          doubleAlarm=singleAlarm+doubleTime;
-          longAlarm=cTime+longTime;
+          doublePressAlarm.start(singleTime+doubleTime);
+          longPressAlarm.start(longTime);
         } else {
           status=4;
         }
@@ -209,13 +203,13 @@ boolean PushButton::triggered(uint16_t singleTime, uint16_t longTime, uint16_t d
     case 2:
       if(!triggerType(pin)){         // button is released          
         status=0;
-        if(cTime>singleAlarm){
+        if(singlePressAlarm.expired()){
           doubleCheck=true;
         }
       } else
       
-      if(cTime>longAlarm){          // button is long-pressed
-        longAlarm=cTime+longTime;
+      if(longPressAlarm.expired()){          // button is long-pressed
+        longPressAlarm.start(longTime);
         status=3;
         pressType=LONG;
         return(true);
@@ -225,8 +219,8 @@ boolean PushButton::triggered(uint16_t singleTime, uint16_t longTime, uint16_t d
     case 3:
       if(!triggerType(pin))          // button has been released after a long press
         status=0;
-      else if(cTime>longAlarm){
-        longAlarm=cTime+longTime;
+      else if(longPressAlarm.expired()){
+        longPressAlarm.start(longTime);
         pressType=LONG;
         return(true);        
       }
@@ -237,7 +231,7 @@ boolean PushButton::triggered(uint16_t singleTime, uint16_t longTime, uint16_t d
         status=0;
       } else
       
-      if(cTime>singleAlarm){         // button is still pressed
+      if(singlePressAlarm.expired()){         // button is still pressed
         status=5;
         pressType=DOUBLE;
         doubleCheck=false;
@@ -259,13 +253,11 @@ boolean PushButton::triggered(uint16_t singleTime, uint16_t longTime, uint16_t d
 
 boolean PushButton::toggled(uint16_t toggleTime){
 
-  unsigned long cTime=millis();
-
   switch(toggleStatus){
     
     case 0:      
       if(triggerType(pin)){         // switch is toggled CLOSED
-        singleAlarm=cTime+toggleTime;
+        singlePressAlarm.start(toggleTime);
         toggleStatus=1;
         }
     break;  
@@ -275,7 +267,7 @@ boolean PushButton::toggled(uint16_t toggleTime){
         toggleStatus=0;
       }
       
-      else if(cTime>singleAlarm){  // switch has been in CLOSED state for sufficient time
+      else if(singlePressAlarm.expired()){  // switch has been in CLOSED state for sufficient time
         toggleStatus=2;
         pressType=CLOSED;
         return(true);
@@ -299,7 +291,7 @@ boolean PushButton::toggled(uint16_t toggleTime){
 
 boolean PushButton::primed(){
  
-  if(millis()>singleAlarm && status==1){
+  if(status==1 && singlePressAlarm.getRemainingTime()==0){
     status=2;
     return(true);
   }
