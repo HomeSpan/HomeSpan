@@ -173,7 +173,7 @@ The following **optional** `homeSpan` methods enable additional features and pro
   * note that the saved values are truncated if they exceed the maximum allowable characters (ssid=32; pwd=64)
   * :warning: SECURITY WARNING: The purpose of this function is to allow advanced users to *dynamically* set the device's WiFi Credentials using a customized Access Point function specified by `setApFunction(func)`. It it NOT recommended to use this function to hardcode your WiFi SSID and password directly into your sketch.  Instead, use one of the more secure methods provided by HomeSpan, such as typing 'W' from the CLI, or launching HomeSpan's Access Point, to set your WiFi credentials without hardcoding them into your sketch
  
-* `Span& setConnectionTimes(uint32_t minTime, uint32_t maxTime, uint8_t nSteps)`
+* `Span& setConnectionTimes(uint16_t minTime, uint16_t maxTime, uint8_t nSteps)`
   * overrides HomeSpan's default repeating pattern of increasing wait times when trying to connect to a WiFi network, where
     * *minTime* - the minimum time (in seconds) that HomeSpan initially waits when first trying to connect to a WiFi network
     * *maxTime* - the maximum time (in seconds) that HomeSpan will wait on subequent attempts to connect if first attempt fails
@@ -197,7 +197,7 @@ The following **optional** `homeSpan` methods enable additional features and pro
 }
 ```
 
-* `Span& enableWiFiRescan(uint32_t iTime=1, uint32_t pTime=0, int thresh=3)`
+* `Span& enableWiFiRescan(uint16_t iTime=1, uint16_t pTime=0, int thresh=3)`
   * when you configure HomeSpan to connect to a WiFi SSID that broadcasts from more than one access point (e.g. a mesh network), HomeSpan connects to the access point with the strongest RSSI signal for that SSID
   * once connected, HomeSpan remains "attached" to that specific access point unless it looses overall connectivity to the network, or is otherwise purposely disconnected, at at which point it will attempt to reconnect once again the strongest access point broadcasting the original SSID
   * calling `enableWiFiRescan()` enables HomeSpan to further optimize WiFi connectivity in the background during normal operation by periodically rescanning all access points with the original SSID, and automatically performing a disconnect/reconnect if it finds an access point with a stronger RSSI signal, where
@@ -231,7 +231,11 @@ The following **optional** `homeSpan` methods enable additional features and pro
 
 * `boolean usingEthernet()`
   * returns true if Ethernet is being used, else false if WiFi is being used
-    
+ 
+* `Span& setEthernetTimeout(uint16_t nSec)`
+  * enables an automatic failover that disables the Ethernet interface and switches to WiFi if an Ethernet connection has not been detected for *nSec* seconds
+  * timeout countdown starts as soon as this function is called, and is restarted any time the Ethernet connection is lost after being established or re-established
+     
 * `Span& setPairCallback(void (*func)(boolean status))`
   * sets an optional user-defined callback function, *func*, to be called by HomeSpan upon completion of pairing to a controller (*status=true*) or unpairing from a controller (*status=false*)
   *   this one-time call to *func* is provided for users that would like to trigger additional actions when the device is first paired, or the device is later unpaired
