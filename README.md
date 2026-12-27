@@ -71,7 +71,7 @@ HomeSpan provides a microcontroller-focused implementation of Apple's HomeKit Ac
   * Launch the WiFi Access Point
 * A standalone, detailed End-User Guide
 
-## ❗Latest Update - HomeSpan 2.1.9 (DD MMM 2026)
+## ❗Latest Update - HomeSpan 2.1.9 (DD Dec 2026)
 
 ### New Features
 
@@ -90,7 +90,11 @@ HomeSpan provides a microcontroller-focused implementation of Apple's HomeKit Ac
   * other HomeSpan callbacks, including the second form of `SpanUserCommand()` (the one that includes a user-defined argument), have always allowed for lambda functions, but *without* any variable capture
   * allows capture of objects using the `this` pointer, and subsequent reference to object members
   * example: `new SpanUserCommand('N',"<name> - rename NeoPixel",[this](const char *buf){cfgName.setString(buf+1);});`
-  * see [API Reference](docs/Reference.md) for details
+  * see the [API Reference](docs/Reference.md) for details
+
+* **New automatic Ethernet → WiFi failover mechanism**
+  * adds optional *homeSpan* method `setEthernetTimeout()` that automatically disables the Ethernet interface and switches to WiFi if Ethernet is in use but a network connection has not been detected for a specified period of time (e.g. the cable is not connected)
+  * see the [API Reference](docs/Reference.md) for details
 
 ### Conformance Updates
 
